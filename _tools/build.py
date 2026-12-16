@@ -162,7 +162,7 @@ def footer(r):
       <div>
         <h2>Godziny otwarcia</h2>
         <ul>
-          <li>Poniedziałek–Piątek: 8:00–17:00</li>
+          <li>Poniedziałek–Piątek: <span style="white-space:nowrap">8:00–17:00</span></li>
           <li>Sobota: po uzgodnieniu</li>
           <li>Niedziela: nieczynne</li>
         </ul>
