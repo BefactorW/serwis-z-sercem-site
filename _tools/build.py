@@ -507,7 +507,6 @@ def uslugi(r):
     return f'''<section class="hero hero--small">
   {img(r, "nowy-zacisk-hamulcowy", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / Usługi</nav>
     <h1>Usługi warsztatu samochodowego we Wrocławiu</h1>
     <p>Zawsze wiesz, co się dzieje z Twoim autem, od pierwszej diagnozy do odbioru. Wycenę podajemy przed rozpoczęciem pracy.</p>
     {btns(r)}
@@ -544,7 +543,6 @@ def dla_firm(r):
     return f'''<section class="hero hero--small">
   {img(r, "serwis-klimatyzacji-wroclaw", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / Dla Firm</nav>
     <h1>Serwis samochodów firmowych i flot we Wrocławiu</h1>
     <p>Współpracujemy z firmami. Zajmiemy się Waszymi autami tak, żeby jak najmniej czasu stały w warsztacie, a Ty zawsze wiedział, ile to kosztuje.</p>
     <div class="btn-row">
@@ -640,7 +638,6 @@ def o_nas(r):
     return f'''<section class="hero hero--small">
   {img(r, "remont-bloku-silnika", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / O nas</nav>
     <h1>O nas<span class="h1-sub">Profesjonaliści, którzy znają się na swojej pracy</span></h1>
     <p>Doświadczenie i wiedza to podstawa. Nie szukamy szybkich rozwiązań. Szukamy prawdziwej przyczyny usterki.</p>
     {btns(r)}
@@ -686,7 +683,6 @@ def kontakt(r):
     return f'''<section class="hero hero--small">
   {img(r, "bmw-po-naprawie", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / Kontakt</nav>
     <h1>Kontakt<span class="h1-sub">Warsztat samochodowy Serwis z Sercem, Wrocław</span></h1>
     <p>Jesteśmy zawsze otwarci na kontakt. Zadzwoń, napisz albo przyjedź. Łatwo nas znaleźć.</p>
     {btns(r)}
