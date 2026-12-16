@@ -162,7 +162,7 @@ def footer(r):
       <div>
         <h2>Godziny otwarcia</h2>
         <ul>
-          <li>Poniedziałek – Piątek: 8:00 – 17:00</li>
+          <li>Poniedziałek–Piątek: 8:00–17:00</li>
           <li>Sobota: po uzgodnieniu</li>
           <li>Niedziela: nieczynne</li>
         </ul>
@@ -278,7 +278,7 @@ def contact_block(r, light=False):
           <div class="contact-item"><span class="feature__icon">{ICONS["mail"]}</span><div><strong>E-mail</strong><a href="mailto:{EMAIL}">{EMAIL}</a></div></div>
           <div class="contact-item"><span class="feature__icon">{ICONS["clock"]}</span><div><strong>Godziny otwarcia</strong>
             <table class="hours"><tbody>
-              <tr><td>Poniedziałek – Piątek</td><td>8:00 – 17:00</td></tr>
+              <tr><td>Poniedziałek–Piątek</td><td>8:00–17:00</td></tr>
               <tr><td>Sobota</td><td>po uzgodnieniu</td></tr>
               <tr><td>Niedziela</td><td>nieczynne</td></tr>
             </tbody></table></div></div>
@@ -292,7 +292,6 @@ def location_section(r):
     return f'''<section class="section" id="dojazd" aria-labelledby="dojazd-h">
   <div class="container grid grid--2">
     <div>
-      <span class="eyebrow">Dojazd</span>
       <h2 id="dojazd-h">Tu znajdziesz Serwis z Sercem</h2>
       {contact_block(r)}
     </div>
@@ -305,9 +304,8 @@ def form_section(r, firma=False):
     return f'''<section class="section section--blue" id="rezerwacja" aria-label="Formularz kontaktowy">
   <div class="container grid grid--2">
     <div>
-      <span class="eyebrow">{"Współpraca" if firma else "Rezerwacja"}</span>
       <h2>{"Porozmawiajmy o obsłudze Waszej floty" if firma else "Nie oszczędzamy na bezpieczeństwie Twoim i Twoich bliskich"}</h2>
-      <p class="lead">{"Masz pytania odnośnie współpracy? Skontaktuj się z nami – wszystko wyjaśnimy i zaproponujemy najlepsze warunki." if firma else "Stosujemy certyfikowane części w rozsądnych cenach. Nie proponujemy zbędnych usług, ale zawsze powiemy, co zagraża Twojemu bezpieczeństwu na drodze."}</p>
+      <p class="lead">{"Masz pytania odnośnie współpracy? Skontaktuj się z nami, wszystko wyjaśnimy i zaproponujemy najlepsze warunki." if firma else "Stosujemy certyfikowane części w rozsądnych cenach. Nie proponujemy zbędnych usług, ale zawsze powiemy, co zagraża Twojemu bezpieczeństwu na drodze."}</p>
       <ul class="checklist">
         <li>Wycena przed rozpoczęciem pracy</li>
         <li>Telefon i akceptacja kosztów przed każdą naprawą</li>
@@ -324,9 +322,8 @@ def home(r):
     return f'''<section class="hero">
   {img(r, "samochod-na-podnosniku-wroclaw", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <span class="eyebrow" style="color:#ffb3b6">Warsztat samochodowy Wrocław</span>
-    <h1>Serwis z Sercem – mechanik, któremu zaufasz</h1>
-    <p>Naprawiamy auta z głową, traktujemy ludzi z sercem. Zanim zaczniemy pracę, dzwonimy i ustalamy z Tobą koszt – bez niespodzianek na fakturze.</p>
+    <h1>Serwis z Sercem<span class="h1-sub">Warsztat samochodowy we Wrocławiu, któremu zaufasz</span></h1>
+    <p>Naprawiamy auta z głową, traktujemy ludzi z sercem. Zanim zaczniemy pracę, dzwonimy i ustalamy z Tobą koszt. Bez niespodzianek na fakturze.</p>
     {btns(r)}
     <ul class="hero-badges">
       <li>Wycena przed naprawą</li>
@@ -339,9 +336,8 @@ def home(r):
 <section class="section" aria-labelledby="uslugi-h">
   <div class="container">
     <div class="center">
-      <span class="eyebrow">Szanujemy Twój czas i Twoje pieniądze</span>
       <h2 id="uslugi-h">Nasze usługi</h2>
-      <p class="lead">Koszt naprawy zależy od marki, stanu auta i złożoności pracy. Zanim cokolwiek zrobimy, nasz doradca przedstawi Ci wycenę.</p>
+      <p class="lead">Szanujemy Twój czas i Twoje pieniądze. Koszt naprawy zależy od marki, stanu auta i złożoności pracy. Zanim cokolwiek zrobimy, nasz doradca przedstawi Ci wycenę.</p>
     </div>
     <div class="grid grid--3" style="margin-top:2.5rem">
       <article class="card">
@@ -388,14 +384,13 @@ def home(r):
 <section class="section section--soft" aria-labelledby="dlaczego-h">
   <div class="container">
     <div class="center">
-      <span class="eyebrow">Dlaczego my</span>
       <h2 id="dlaczego-h">Dlaczego Serwis z Sercem?</h2>
       <p class="lead">Stawiamy na pełną przejrzystość. Przed rozpoczęciem jakichkolwiek prac dzwonimy do Ciebie i ustalamy koszt.</p>
     </div>
     <div class="grid grid--4" style="margin-top:2.5rem">
       <div class="feature"><span class="feature__icon">{ICONS["eye"]}</span><h3>100% transparentności</h3><p>Żadnych niespodzianek na fakturze. Wiesz, za co płacisz, zanim zaczniemy pracę.</p></div>
       <div class="feature"><span class="feature__icon">{ICONS["shield"]}</span><h3>Bezpieczeństwo i uczciwość</h3><p>Nie wymyślamy usterek. Po wymianie pokazujemy Ci stare części.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["wrench"]}</span><h3>Kompleksowa obsługa</h3><p>Od wymiany oleju aż po wymianę silnika – wszystko w jednym miejscu.</p></div>
+      <div class="feature"><span class="feature__icon">{ICONS["wrench"]}</span><h3>Kompleksowa obsługa</h3><p>Od wymiany oleju aż po wymianę silnika. Wszystko w jednym miejscu.</p></div>
       <div class="feature"><span class="feature__icon">{ICONS["chat"]}</span><h3>Jasna komunikacja</h3><p>Tłumaczymy po ludzku, co się dzieje z autem, i proponujemy części na różny budżet.</p></div>
     </div>
   </div>
@@ -404,8 +399,7 @@ def home(r):
 <section class="section" aria-labelledby="jak-h">
   <div class="container">
     <div class="center">
-      <span class="eyebrow">Jak to działa</span>
-      <h2 id="jak-h">Wiesz, co się dzieje z Twoim autem – od diagnozy do odbioru</h2>
+      <h2 id="jak-h">Wiesz, co się dzieje z Twoim autem, od diagnozy do odbioru</h2>
     </div>
     <ol class="steps">
       <li><h3>Zgłoszenie</h3><p>Zadzwoń, napisz na WhatsApp lub Telegram albo wypełnij formularz.</p></li>
@@ -419,7 +413,6 @@ def home(r):
 <section class="section section--soft" aria-labelledby="realizacje-h">
   <div class="container">
     <div class="center">
-      <span class="eyebrow">Galeria prac</span>
       <h2 id="realizacje-h">Zobacz, jak pracujemy</h2>
     </div>
     <div class="gallery gallery--4" style="margin-top:2rem">
@@ -437,7 +430,7 @@ def home(r):
 
 <section class="section" aria-labelledby="faq-h">
   <div class="container">
-    <div class="center"><span class="eyebrow">FAQ</span><h2 id="faq-h">Najczęstsze pytania</h2></div>
+    <div class="center"><h2 id="faq-h">Najczęstsze pytania</h2></div>
     <div class="faq">
       {"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}
     </div>
@@ -510,7 +503,7 @@ def uslugi(r):
   <div class="container">
     <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / Usługi</nav>
     <h1>Usługi warsztatu samochodowego we Wrocławiu</h1>
-    <p>Zawsze wiesz, co się dzieje z Twoim autem – od pierwszej diagnozy do odbioru. Wycenę podajemy przed rozpoczęciem pracy.</p>
+    <p>Zawsze wiesz, co się dzieje z Twoim autem, od pierwszej diagnozy do odbioru. Wycenę podajemy przed rozpoczęciem pracy.</p>
     {btns(r)}
     <ul class="chips">{chips}</ul>
   </div>
@@ -519,7 +512,6 @@ def uslugi(r):
 <section class="section section--soft" aria-label="Lista usług">
   <div class="container">
     <div class="center" style="margin-bottom:2.5rem">
-      <span class="eyebrow">Co możemy zrobić dla Twojego samochodu</span>
       <h2>Wszystko, czego potrzebuje Twoje auto</h2>
       <p class="lead">Koszt naprawy zależy od marki, stanu auta i zakresu pracy. Przed każdą naprawą dzwonimy i ustalamy cenę.</p>
     </div>
@@ -560,9 +552,8 @@ def dla_firm(r):
 <section class="section" aria-labelledby="korzysci-h">
   <div class="container">
     <div class="center">
-      <span class="eyebrow">Serwis z Sercem dla partnerów</span>
       <h2 id="korzysci-h">Co zyskuje Twoja firma</h2>
-      <p class="lead">Masz pytania odnośnie współpracy? Skontaktuj się z nami – wszystko wyjaśnimy i zaproponujemy najlepsze warunki.</p>
+      <p class="lead">Masz pytania odnośnie współpracy? Skontaktuj się z nami, wszystko wyjaśnimy i zaproponujemy najlepsze warunki.</p>
     </div>
     <div class="grid grid--3" style="margin-top:2.5rem">
       <div class="feature"><span class="feature__icon">{ICONS["doc"]}</span><h3>Faktura VAT na firmę</h3><p>Rozliczenie na firmę i przejrzysta specyfikacja wykonanych prac oraz części.</p></div>
@@ -579,7 +570,6 @@ def dla_firm(r):
   <div class="container grid grid--2">
     {img(r, "honda-civic-naprawa-zawieszenia", "Samochód na stanowisku warsztatowym podczas naprawy – serwis floty firmowej", "photo")}
     <div>
-      <span class="eyebrow">Zakres</span>
       <h2 id="zakres-h">Czym zajmiemy się w Waszych autach</h2>
       <ul class="checklist">
         <li>Serwis okresowy i wymiana oleju według zaleceń producenta</li>
@@ -596,7 +586,7 @@ def dla_firm(r):
 
 <section class="section" aria-labelledby="wspolpraca-h">
   <div class="container">
-    <div class="center"><span class="eyebrow">Jak zacząć</span><h2 id="wspolpraca-h">Współpraca krok po kroku</h2></div>
+    <div class="center"><h2 id="wspolpraca-h">Współpraca krok po kroku</h2></div>
     <ol class="steps">
       <li><h3>Kontakt</h3><p>Napisz lub zadzwoń i powiedz, ile macie aut i czego potrzebujecie.</p></li>
       <li><h3>Propozycja</h3><p>Przygotujemy warunki współpracy dopasowane do Waszej firmy.</p></li>
@@ -645,8 +635,8 @@ def o_nas(r):
   {img(r, "remont-bloku-silnika", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
     <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / O nas</nav>
-    <h1>O nas – profesjonaliści, którzy znają się na swojej pracy</h1>
-    <p>Doświadczenie i wiedza to podstawa. Nie szukamy szybkich rozwiązań – szukamy prawdziwej przyczyny usterki.</p>
+    <h1>O nas<span class="h1-sub">Profesjonaliści, którzy znają się na swojej pracy</span></h1>
+    <p>Doświadczenie i wiedza to podstawa. Nie szukamy szybkich rozwiązań. Szukamy prawdziwej przyczyny usterki.</p>
     {btns(r)}
   </div>
 </section>
@@ -654,10 +644,9 @@ def o_nas(r):
 <section class="section" aria-labelledby="kim-h">
   <div class="container grid grid--2">
     <div>
-      <span class="eyebrow">Kim jesteśmy</span>
       <h2 id="kim-h">Naprawiamy tam, gdzie inni się poddali</h2>
       <p>Często trafiają do nas auta po kilku nieudanych naprawach w innych warsztatach. Dlatego zawsze zaczynamy od dokładnej diagnozy i szukamy źródła problemu, a nie tylko jego objawów.</p>
-      <p>Kiedy części są niedostępne, korzystamy z druku 3D – odtwarzamy brakujące elementy lub projektujemy własne.</p>
+      <p>Kiedy części są niedostępne, korzystamy z druku 3D: odtwarzamy brakujące elementy lub projektujemy własne.</p>
       <p>Każda naprawa to inny przypadek. Zaufaj naszej pracy.</p>
       <ul class="checklist">
         <li>Certyfikowane części w rozsądnych cenach</li>
@@ -671,7 +660,7 @@ def o_nas(r):
 
 <section class="section section--soft" id="galeria" aria-labelledby="galeria-h">
   <div class="container">
-    <div class="center"><span class="eyebrow">Galeria prac</span><h2 id="galeria-h">Zaufaj naszej pracy</h2><p class="lead">Kilka napraw, które wykonaliśmy w naszym warsztacie we Wrocławiu.</p></div>
+    <div class="center"><h2 id="galeria-h">Zaufaj naszej pracy</h2><p class="lead">Kilka napraw, które wykonaliśmy w naszym warsztacie we Wrocławiu.</p></div>
     <div class="gallery" style="margin-top:2rem">{figs}</div>
   </div>
 </section>
@@ -692,8 +681,8 @@ def kontakt(r):
   {img(r, "bmw-po-naprawie", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
     <nav class="breadcrumbs" aria-label="Okruszki"><a href="{r}">Strona główna</a> / Kontakt</nav>
-    <h1>Kontakt – warsztat samochodowy Serwis z Sercem, Wrocław</h1>
-    <p>Jesteśmy zawsze otwarci na kontakt. Zadzwoń, napisz albo przyjedź – łatwo nas znaleźć.</p>
+    <h1>Kontakt<span class="h1-sub">Warsztat samochodowy Serwis z Sercem, Wrocław</span></h1>
+    <p>Jesteśmy zawsze otwarci na kontakt. Zadzwoń, napisz albo przyjedź. Łatwo nas znaleźć.</p>
     {btns(r)}
   </div>
 </section>
