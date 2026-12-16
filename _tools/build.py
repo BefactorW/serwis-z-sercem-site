@@ -202,7 +202,7 @@ def page(path, active, title, desc, body, schema=None, crumbs=None):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#1d3f95">
+<meta name="theme-color" content="#1f3142">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <meta property="og:site_name" content="Serwis z Sercem">
