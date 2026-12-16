@@ -240,34 +240,34 @@ def page(path, active, title, desc, body, schema=None, crumbs=None):
 
 def booking_form(r, firma=False):
     if firma:
-        extra = '''<div><label for="firma">Nazwa firmy *</label><input id="firma" name="firma" required autocomplete="organization"></div>
+        extra = '''<div><label for="firma">Nazwa firmy <span class="req">*</span></label><input id="firma" name="firma" required autocomplete="organization"></div>
         <div><label for="flota">Liczba samochodów we flocie</label><input id="flota" name="flota" inputmode="numeric" placeholder="np. 5"></div>'''
         title = "Zapytaj o warunki współpracy"
-        opis = "Czego potrzebujecie? (np. przeglądy floty, naprawy, stała obsługa)"
+        opis = "Czego potrzebujecie? (np. przeglądy floty, naprawy, stała obsługa) <span class=\"req\">*</span>"
         kind = "firma"
     else:
-        extra = '''<div><label for="auto">Marka i model auta *</label><input id="auto" name="auto" required placeholder="np. Volkswagen Passat 2015"></div>
-        <div><label for="naped">Rodzaj napędu *</label>
+        extra = '''<div><label for="auto">Marka i model auta <span class="req">*</span></label><input id="auto" name="auto" required placeholder="np. Volkswagen Passat 2015"></div>
+        <div><label for="naped">Rodzaj napędu <span class="req">*</span></label>
           <select id="naped" name="naped" required>
             <option value="">Wybierz…</option>
             <option>Benzyna</option><option>Benzyna + LPG</option><option>Diesel</option><option>Hybryda</option><option>Elektryczny (EV)</option>
           </select></div>'''
         title = "Umów się na bezstresową wizytę"
-        opis = "Opis zgłoszenia * (co się dzieje z autem?)"
+        opis = "Opis zgłoszenia (co się dzieje z autem?)"
         kind = "wizyta"
     return f'''<form class="form" data-booking="{kind}">
         <h2>{title}</h2>
-        <div><label for="imie">Imię *</label><input id="imie" name="imie" required autocomplete="given-name"></div>
-        <div><label for="telefon">Numer telefonu *</label><input id="telefon" name="telefon" type="tel" required autocomplete="tel"></div>
-        <div class="full"><label for="email">E-mail *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div><label for="imie">Imię <span class="req">*</span></label><input id="imie" name="imie" required autocomplete="given-name"></div>
+        <div><label for="telefon">Numer telefonu <span class="req">*</span></label><input id="telefon" name="telefon" type="tel" required autocomplete="tel"></div>
+        <div class="full"><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" required autocomplete="email"></div>
         {extra}
-        <div class="full"><label for="opis">{opis}</label><textarea id="opis" name="opis" required></textarea></div>
+        <div class="full"><label for="opis">{opis}</label><textarea id="opis" name="opis"{" required" if firma else ""}></textarea></div>
         <label class="consent full"><input type="checkbox" required> Wyrażam zgodę na przetwarzanie moich danych osobowych przez Serwis Z Sercem Sp. z o.o. w celu obsługi zgłoszenia.</label>
         <div class="full btn-row">
           <button class="btn btn--red" type="submit" value="whatsapp">{ICONS["whatsapp"]} Wyślij przez WhatsApp</button>
           <button class="btn btn--outline" type="submit" value="email">{ICONS["mail"]} Wyślij e-mailem</button>
         </div>
-        <p class="note full">Odezwiemy się najszybciej, jak to możliwe. Wolisz porozmawiać? Zadzwoń: <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
+        <p class="note full"><span class="req">*</span> pole obowiązkowe. Odezwiemy się najszybciej, jak to możliwe. Wolisz porozmawiać? Zadzwoń: <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
       </form>'''
 
 

@@ -162,22 +162,22 @@
     </div>
     <form class="form" data-booking="wizyta">
         <h2>Umów się na bezstresową wizytę</h2>
-        <div><label for="imie">Imię *</label><input id="imie" name="imie" required autocomplete="given-name"></div>
-        <div><label for="telefon">Numer telefonu *</label><input id="telefon" name="telefon" type="tel" required autocomplete="tel"></div>
-        <div class="full"><label for="email">E-mail *</label><input id="email" name="email" type="email" required autocomplete="email"></div>
-        <div><label for="auto">Marka i model auta *</label><input id="auto" name="auto" required placeholder="np. Volkswagen Passat 2015"></div>
-        <div><label for="naped">Rodzaj napędu *</label>
+        <div><label for="imie">Imię <span class="req">*</span></label><input id="imie" name="imie" required autocomplete="given-name"></div>
+        <div><label for="telefon">Numer telefonu <span class="req">*</span></label><input id="telefon" name="telefon" type="tel" required autocomplete="tel"></div>
+        <div class="full"><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div><label for="auto">Marka i model auta <span class="req">*</span></label><input id="auto" name="auto" required placeholder="np. Volkswagen Passat 2015"></div>
+        <div><label for="naped">Rodzaj napędu <span class="req">*</span></label>
           <select id="naped" name="naped" required>
             <option value="">Wybierz…</option>
             <option>Benzyna</option><option>Benzyna + LPG</option><option>Diesel</option><option>Hybryda</option><option>Elektryczny (EV)</option>
           </select></div>
-        <div class="full"><label for="opis">Opis zgłoszenia * (co się dzieje z autem?)</label><textarea id="opis" name="opis" required></textarea></div>
+        <div class="full"><label for="opis">Opis zgłoszenia (co się dzieje z autem?)</label><textarea id="opis" name="opis"></textarea></div>
         <label class="consent full"><input type="checkbox" required> Wyrażam zgodę na przetwarzanie moich danych osobowych przez Serwis Z Sercem Sp. z o.o. w celu obsługi zgłoszenia.</label>
         <div class="full btn-row">
           <button class="btn btn--red" type="submit" value="whatsapp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.7-.4z"/></svg> Wyślij przez WhatsApp</button>
           <button class="btn btn--outline" type="submit" value="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Wyślij e-mailem</button>
         </div>
-        <p class="note full">Odezwiemy się najszybciej, jak to możliwe. Wolisz porozmawiać? Zadzwoń: <a href="tel:+48500450121">+48 500 450 121</a></p>
+        <p class="note full"><span class="req">*</span> pole obowiązkowe. Odezwiemy się najszybciej, jak to możliwe. Wolisz porozmawiać? Zadzwoń: <a href="tel:+48500450121">+48 500 450 121</a></p>
       </form>
   </div>
 </section>
