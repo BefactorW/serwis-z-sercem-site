@@ -246,3 +246,28 @@ p { margin: 0 0 1em; }
   .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chips li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Ciemne tła ze zdjęciami aut zamiast białych sekcji (jak na obecnej stronie) */
+main > .section:not(.section--blue) {
+  color: #fff;
+  background: linear-gradient(rgba(21, 34, 48, .74), rgba(21, 34, 48, .88)), var(--tlo, url("../img/tla/tlo-1.webp")) center / cover no-repeat;
+}
+main > .section:not(.section--blue):nth-of-type(4n+2) { --tlo: url("../img/tla/tlo-2.webp"); }
+main > .section:not(.section--blue):nth-of-type(4n+3) { --tlo: url("../img/tla/tlo-3.webp"); }
+main > .section:not(.section--blue):nth-of-type(4n) { --tlo: url("../img/tla/tlo-4.webp"); }
+main > .section:not(.section--blue) > .container > h2,
+main > .section:not(.section--blue) > .container > div > h2,
+main > .section:not(.section--blue) > .container > .center h2 { color: #fff; }
+main > .section:not(.section--blue) .lead,
+main > .section:not(.section--blue) .h2-sub { color: #d5dde6; }
+main > .section:not(.section--blue) > .container > div > p:not(.lead),
+main > .section:not(.section--blue) .legal { color: #e2e8ee; }
+main > .section:not(.section--blue) .contact-item strong { color: #fff; }
+main > .section:not(.section--blue) .contact-item .feature__icon { background: rgba(255,255,255,.14); color: #fff; }
+main > .section:not(.section--blue) .btn--outline:not(.card .btn) { color: #fff; border-color: rgba(255,255,255,.7); }
+main > .section:not(.section--blue) .btn--outline:not(.card .btn):hover { background: rgba(255,255,255,.12); }
+main > .section:not(.section--blue) .checklist li::before { background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f40000' stroke-width='4'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E"); }
+main > .section:not(.section--blue) .service .checklist li::before { background-color: var(--red); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E"); }
+main > .section:not(.section--blue) .photo { box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+main .service, main .card, main .feature, main .steps li, main .faq details, main .form { color: var(--text); }
+main > .section:not(.section--blue) .feature p, main > .section:not(.section--blue) .steps p { color: var(--muted); }
