@@ -271,3 +271,17 @@ main > .section:not(.section--blue) .service .checklist li::before { background-
 main > .section:not(.section--blue) .photo { box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 main .service, main .card, main .feature, main .steps li, main .faq details, main .form { color: var(--text); }
 main > .section:not(.section--blue) .feature p, main > .section:not(.section--blue) .steps p { color: var(--muted); }
+
+/* Opinie klientów */
+.reviews { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 2.5rem; }
+.review { margin: 0; background: #fff; color: var(--text); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .8rem; }
+.review__stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: .1em; }
+.review__stars span { color: #d6dbe2; }
+.review blockquote { margin: 0; flex: 1; }
+.review blockquote p { margin: 0; color: var(--muted); }
+.review figcaption { font-size: .92rem; color: var(--muted); }
+.review figcaption strong { color: var(--text); }
+@media (max-width: 640px) {
+  .btn-row .btn { white-space: normal; text-align: center; }
+  .btn-row--col { grid-template-columns: 1fr; }
+}

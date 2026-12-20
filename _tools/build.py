@@ -26,6 +26,14 @@ POSTAL = "53-609"
 CITY = "Wrocław"
 MAPS = "https://www.google.com/maps/search/?api=1&query=Fabryczna+10%2C+53-609+Wroc%C5%82aw"
 
+# Opinie klientów z Google – wpisywane ręcznie (tylko prawdziwe opinie!).
+# Format: ("Imię", liczba gwiazdek 1-5, "Treść opinii"),
+REVIEWS = [
+]
+# Link do profilu firmy w Google Maps (przyciski "Zobacz wszystkie opinie" i "Wystaw opinię").
+GOOGLE_PROFILE = ""
+GOOGLE_REVIEW = ""  # link "Napisz opinię" z Google; jeśli pusty, używamy GOOGLE_PROFILE
+
 ICONS = {
     "phone": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
     "whatsapp": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.7-.4z"/></svg>',
@@ -434,12 +442,47 @@ def home(r):
 {location_section(r)}
 {form_section(r)}
 
+{reviews_section(r)}
+
 <section class="section" aria-labelledby="faq-h">
   <div class="container">
     <div class="center"><h2 id="faq-h">Najczęstsze pytania</h2></div>
     <div class="faq">
       {"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}
     </div>
+  </div>
+</section>'''
+
+
+def reviews_section(r):
+    """Blok "Opinie klientów". Pokazuje się tylko, gdy lista REVIEWS nie jest pusta."""
+    if not REVIEWS:
+        return ""
+    from html import escape
+    cards = []
+    for name, stars, text in REVIEWS:
+        stars = max(1, min(5, int(stars)))
+        cards.append(f'''<figure class="review">
+        <div class="review__stars" aria-label="Ocena: {stars} na 5">{"★" * stars}<span>{"★" * (5 - stars)}</span></div>
+        <blockquote><p>{escape(text)}</p></blockquote>
+        <figcaption><strong>{escape(name)}</strong> · Opinia z Google</figcaption>
+      </figure>''')
+    btns_html = ""
+    if GOOGLE_PROFILE:
+        write = GOOGLE_REVIEW or GOOGLE_PROFILE
+        btns_html = f'''<div class="btn-row btn-row--col" style="margin-top:2rem">
+        <a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a>
+        <a class="btn btn--outline" href="{write}" target="_blank" rel="noopener">Wystaw opinię</a>
+      </div>'''
+    return f'''<section class="section" aria-labelledby="opinie-h">
+  <div class="container">
+    <div class="center">
+      <h2 id="opinie-h">Opinie klientów<span class="h2-sub">Co mówią o nas kierowcy z Wrocławia</span></h2>
+    </div>
+    <div class="reviews">
+      {"".join(cards)}
+    </div>
+    <div class="center">{btns_html}</div>
   </div>
 </section>'''
 
