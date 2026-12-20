@@ -375,6 +375,7 @@ def home(r):
             <li>Wymiana i kontrola płynów eksploatacyjnych</li>
             <li>Pełna kontrola stanu technicznego</li>
           </ul>
+          {price_line(r, "Wymiana oleju i filtra")}
           <a class="btn btn--outline" href="{r}uslugi/#serwis-okresowy">Szczegóły</a>
         </div>
       </article>
@@ -387,6 +388,7 @@ def home(r):
             <li>Tarcze, klocki, zaciski hamulcowe</li>
             <li>Geometria i serwis zawieszenia</li>
           </ul>
+          {price_line(r, "Wymiana klocków hamulcowych", label="Wymiana klocków")}
           <a class="btn btn--outline" href="{r}uslugi/#hamulce">Szczegóły</a>
         </div>
       </article>
@@ -399,6 +401,7 @@ def home(r):
             <li>Ocena zawieszenia i podwozia na podnośniku</li>
             <li>Pomiar grubości lakieru, wykrywanie szkód powypadkowych</li>
           </ul>
+          {price_line(r, "Przegląd przed zakupem")}
           <a class="btn btn--outline" href="{r}uslugi/#przed-zakupem">Szczegóły</a>
         </div>
       </article>
@@ -550,6 +553,76 @@ SERVICES = [
      "serwis-klimatyzacji-wroclaw", "Czerwone auto podłączone do stacji klimatyzacji – ozonowanie i odgrzybianie klimatyzacji"),
 ]
 
+# Cennik (z profilu w Google Maps, za zgodą właściciela).
+# Format: ("Nazwa usługi", cena w zł, True jeśli "od")
+PRICES = [
+    ("Serwis i diagnostyka", [
+        ("Wymiana oleju i filtra", 100, False),
+        ("Diagnostyka komputerowa", 100, False),
+        ("Diagnostyka zawieszenia", 100, False),
+        ("Endoskopia silnika", 200, True),
+        ("Przegląd przed zakupem", 300, False),
+    ]),
+    ("Hamulce i zawieszenie", [
+        ("Wymiana klocków hamulcowych", 150, True),
+        ("Wymiana klocków i tarcz hamulcowych", 200, True),
+        ("Wymiana amortyzatora", 200, True),
+    ]),
+    ("Silnik i napęd", [
+        ("Wymiana oleju w skrzyni automatycznej", 350, True),
+        ("Wymiana paska rozrządu", 600, False),
+        ("Wymiana sprzęgła", 600, True),
+        ("Wymiana turbosprężarki", 600, True),
+        ("Wymiana skrzyni biegów", 650, True),
+        ("Wymiana łańcucha rozrządu", 1000, True),
+        ("Wymiana silnika", 2000, True),
+    ]),
+]
+PRICE_NOTE = "Ceny orientacyjne. Ostateczny koszt zależy od modelu auta i zakresu pracy, dlatego dokładną wycenę zawsze podajemy przed naprawą."
+# Która cena pokazuje się przy danej usłudze (klucz z SERVICES -> nazwa z PRICES)
+SERVICE_PRICE = {
+    "mechanika": "Wymiana paska rozrządu",
+    "hamulce": "Wymiana klocków hamulcowych",
+    "zawieszenie": "Diagnostyka zawieszenia",
+    "serwis-okresowy": "Wymiana oleju i filtra",
+    "przed-zakupem": "Przegląd przed zakupem",
+}
+
+
+def price_txt(value, od):
+    v = f"{value:,}".replace(",", "\u00a0")
+    return ("od " if od else "") + v + "\u00a0zł"
+
+
+def price_of(name):
+    for _, items in PRICES:
+        for n, v, od in items:
+            if n == name:
+                return price_txt(v, od)
+    raise KeyError(name)
+
+
+def price_line(r, name, here=False, label=None):
+    href = "#cennik" if here else f"{r}uslugi/#cennik"
+    return f'<p class="price-line">{label or name}: <strong>{price_of(name)}</strong> <a href="{href}">Cennik</a></p>'
+
+
+def cennik_section(r):
+    cols = []
+    for group, items in PRICES:
+        rows = "".join(f'<li><span>{n}</span><strong>{price_txt(v, od)}</strong></li>' for n, v, od in items)
+        cols.append(f'<div class="price-card"><h3>{group}</h3><ul>{rows}</ul></div>')
+    return f'''<section class="section" id="cennik" aria-labelledby="cennik-h">
+  <div class="container">
+    <div class="center">
+      <h2 id="cennik-h">Cennik</h2>
+      <p class="lead">{PRICE_NOTE}</p>
+    </div>
+    <div class="price-grid">{"".join(cols)}</div>
+    <p class="center" style="margin-top:2rem"><a class="btn btn--red" href="#rezerwacja">Zapytaj o wycenę</a></p>
+  </div>
+</section>'''
+
 
 def uslugi(r):
     chips = "".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, *_ in SERVICES)
@@ -562,6 +635,7 @@ def uslugi(r):
         <h2>{t}</h2>
         <p>{d}</p>
         <ul class="checklist">{lis}</ul>
+        {price_line(r, SERVICE_PRICE[k], here=True) if k in SERVICE_PRICE else ""}
         <a class="btn btn--red" href="#rezerwacja">Umów wizytę</a>
       </div>
     </article>''')
@@ -585,6 +659,7 @@ def uslugi(r):
   </div>
 </section>
 
+{cennik_section(r)}
 {form_section(r)}
 {location_section(r)}'''
 
@@ -595,6 +670,14 @@ USLUGI_SCHEMA = [{
     "itemListElement": [
         {"@type": "Offer", "itemOffered": {"@type": "Service", "name": t, "description": d, "provider": {"@id": SITE + "/#warsztat"}, "areaServed": "Wrocław"}}
         for k, t, d, *_ in SERVICES
+    ],
+}, {
+    "@type": "OfferCatalog",
+    "name": "Cennik warsztatu Serwis z Sercem",
+    "itemListElement": [
+        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "provider": {"@id": SITE + "/#warsztat"}},
+         "priceSpecification": {"@type": "PriceSpecification", "priceCurrency": "PLN", ("minPrice" if od else "price"): v}}
+        for _, items in PRICES for n, v, od in items
     ],
 }]
 
