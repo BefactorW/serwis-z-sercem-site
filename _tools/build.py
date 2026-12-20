@@ -24,7 +24,7 @@ EMAIL = "serwiszsercem@gmail.com"
 STREET = "Fabryczna 10/B7"
 POSTAL = "53-609"
 CITY = "Wrocław"
-MAPS = "https://www.google.com/maps/search/?api=1&query=Fabryczna+10%2C+53-609+Wroc%C5%82aw"
+MAPS = "https://maps.app.goo.gl/ijS3xtDMVVvyEhdz9"  # profil firmy w Google Maps
 
 # Opinie klientów z Google – wpisywane ręcznie (tylko prawdziwe opinie!).
 # Format: ("Imię", liczba gwiazdek 1-5, "Treść opinii"),
@@ -42,8 +42,8 @@ REVIEWS = [
 ]
 REVIEWS_VISIBLE = 6  # ile opinii widać od razu, reszta pod przyciskiem "Pokaż więcej"
 # Link do profilu firmy w Google Maps (przyciski "Zobacz wszystkie opinie" i "Wystaw opinię").
-GOOGLE_PROFILE = "https://www.google.com/maps/search/?api=1&query=Serwis+z+Sercem+Fabryczna+10+Wroc%C5%82aw"
-GOOGLE_REVIEW = ""  # link "Napisz opinię" z Google; jeśli pusty, przycisk "Wystaw opinię" jest ukryty
+GOOGLE_PROFILE = "https://maps.app.goo.gl/ijS3xtDMVVvyEhdz9"
+GOOGLE_REVIEW = ""  # bezpośredni link do formularza opinii (z Profilu Firmy w Google); jeśli pusty, prowadzi do GOOGLE_PROFILE
 
 ICONS = {
     "phone": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
@@ -101,7 +101,8 @@ BUSINESS = {
         "opens": "08:00",
         "closes": "17:00",
     }],
-    "sameAs": [FB, IG],
+    "hasMap": MAPS,
+    "sameAs": [FB, IG, MAPS],
 }
 
 
@@ -486,8 +487,8 @@ def reviews_section(r):
     links = []
     if GOOGLE_PROFILE:
         links.append(f'<a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a>')
-    if GOOGLE_REVIEW:
-        links.append(f'<a class="btn btn--outline" href="{GOOGLE_REVIEW}" target="_blank" rel="noopener">Wystaw opinię</a>')
+    if GOOGLE_REVIEW or GOOGLE_PROFILE:
+        links.append(f'<a class="btn btn--outline" href="{GOOGLE_REVIEW or GOOGLE_PROFILE}" target="_blank" rel="noopener">Wystaw opinię</a>')
     btns_html = f'<div class="btn-row btn-row--col" style="margin-top:2rem">{"".join(links)}</div>' if links else ""
     return f'''<section class="section" aria-labelledby="opinie-h">
   <div class="container">
