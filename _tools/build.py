@@ -49,8 +49,8 @@ ICONS = {
     "phone": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
     "whatsapp": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.7-.4z"/></svg>',
     "telegram": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.4-1 .4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L7 12.9l-4.5-1.4c-1-.3-1-1 .2-1.5L20.6 3c.8-.3 1.6.2 1.3 1.3z"/></svg>',
-    "facebook": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8V6.5c0-.7.2-1.2 1.3-1.2H17V2.2A23 23 0 0 0 14.5 2C12 2 10.4 3.5 10.4 6.2V8H7.6v3.3h2.8V22H14V11.3h2.8l.4-3.3H14z"/></svg>',
-    "instagram": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.2 5.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM21.9 7.8c-.1-1.6-.4-3-1.6-4.1-1.2-1.2-2.6-1.5-4.1-1.6-1.6-.1-6.5-.1-8.1 0-1.6.1-3 .4-4.1 1.6C2.8 4.8 2.5 6.2 2.4 7.8c-.1 1.6-.1 6.5 0 8.1.1 1.6.4 3 1.6 4.1 1.2 1.2 2.6 1.5 4.1 1.6 1.6.1 6.5.1 8.1 0 1.6-.1 3-.4 4.1-1.6 1.2-1.2 1.5-2.6 1.6-4.1.1-1.6.1-6.5 0-8.1zm-2.1 9.9a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.3.4-5.7.4s-4.4.1-5.7-.4a3.3 3.3 0 0 1-1.9-1.9c-.5-1.3-.4-4.3-.4-5.7s-.1-4.4.4-5.7A3.3 3.3 0 0 1 6.5 4.4c1.3-.5 4.3-.4 5.7-.4s4.4-.1 5.7.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.3.4 5.7s.1 4.4-.4 5.7z"/></svg>',
+    "facebook": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8V6.5c0-.7.2-1.2 1.3-1.2H17V2.2A23 23 0 0 0 14.5 2C12 2 10.4 3.5 10.4 6.2V8H7.6v3.3h2.8V22H14V11.3h2.8l.4-3.3H14z"/></svg>',
+    "instagram": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.2 5.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM21.9 7.8c-.1-1.6-.4-3-1.6-4.1-1.2-1.2-2.6-1.5-4.1-1.6-1.6-.1-6.5-.1-8.1 0-1.6.1-3 .4-4.1 1.6C2.8 4.8 2.5 6.2 2.4 7.8c-.1 1.6-.1 6.5 0 8.1.1 1.6.4 3 1.6 4.1 1.2 1.2 2.6 1.5 4.1 1.6 1.6.1 6.5.1 8.1 0 1.6-.1 3-.4 4.1-1.6 1.2-1.2 1.5-2.6 1.6-4.1.1-1.6.1-6.5 0-8.1zm-2.1 9.9a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.3.4-5.7.4s-4.4.1-5.7-.4a3.3 3.3 0 0 1-1.9-1.9c-.5-1.3-.4-4.3-.4-5.7s-.1-4.4.4-5.7A3.3 3.3 0 0 1 6.5 4.4c1.3-.5 4.3-.4 5.7-.4s4.4-.1 5.7.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.3.4 5.7s.1 4.4-.4 5.7z"/></svg>',
     "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     "eye": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -670,7 +670,7 @@ def dla_firm(r):
     <p>Współpracujemy z firmami. Zajmiemy się Waszymi autami tak, żeby jak najmniej czasu stały w warsztacie, a Ty zawsze wiedział, ile to kosztuje.</p>
     <div class="btn-row">
       <a class="btn btn--red" href="#rezerwacja">Zapytaj o współpracę</a>
-      <a class="btn btn--ghost" href="tel:{PHONE_RAW}">{ICONS["phone"]} {PHONE}</a>
+      <a class="btn btn--ghost" href="tel:{PHONE_RAW}">{ICONS["phone"]} Zadzwoń</a>
       <a class="btn btn--ghost" href="{WA}" target="_blank" rel="noopener">{ICONS["whatsapp"]} WhatsApp</a>
     </div>
   </div>
@@ -819,9 +819,9 @@ def kontakt(r):
   <div class="container">
     <h2 id="dane-h">Dane firmy</h2>
     <p class="legal">Serwis Z Sercem Sp. z o.o., ul. Św. Mikołaja 8 lok. 11/208, 50-125 Wrocław<br>NIP 8971974631 · KRS 0001249107 · REGON 545051886</p>
-    <div class="social" style="margin-top:1rem">
-      <a class="btn btn--outline" href="{FB}" target="_blank" rel="noopener">Facebook</a>
-      <a class="btn btn--outline" href="{IG}" target="_blank" rel="noopener">Instagram</a>
+    <div class="btn-row" style="margin-top:1rem">
+      <a class="btn btn--ghost" href="{FB}" target="_blank" rel="noopener">{ICONS["facebook"]} Facebook</a>
+      <a class="btn btn--ghost" href="{IG}" target="_blank" rel="noopener">{ICONS["instagram"]} Instagram</a>
     </div>
   </div>
 </section>'''
@@ -831,7 +831,7 @@ def not_found(r):
     return f'''<section class="hero hero--small"><div class="container">
     <h1>Nie znaleziono strony</h1>
     <p>Ta strona nie istnieje albo została przeniesiona.</p>
-    <div class="btn-row"><a class="btn btn--red" href="/">Strona główna</a><a class="btn btn--ghost" href="tel:{PHONE_RAW}">{ICONS["phone"]} {PHONE}</a></div>
+    <div class="btn-row"><a class="btn btn--red" href="/">Strona główna</a><a class="btn btn--ghost" href="tel:{PHONE_RAW}">{ICONS["phone"]} Zadzwoń</a></div>
   </div></section>'''
 
 
