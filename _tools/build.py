@@ -439,8 +439,6 @@ def home(r):
   </div>
 </section>
 
-{location_section(r)}
-{form_section(r)}
 
 {reviews_section(r)}
 
@@ -451,7 +449,10 @@ def home(r):
       {"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}
     </div>
   </div>
-</section>'''
+</section>
+
+{location_section(r)}
+{form_section(r)}'''
 
 
 def reviews_section(r):
