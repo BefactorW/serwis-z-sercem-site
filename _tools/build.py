@@ -493,7 +493,7 @@ def reviews_section(r):
     return f'''<section class="section" aria-labelledby="opinie-h">
   <div class="container">
     <div class="center">
-      <h2 id="opinie-h">Opinie klientów<span class="h2-sub">Co mówią o nas kierowcy z Wrocławia</span></h2>
+      <h2 id="opinie-h">Opinie klientów</h2>
       <p class="rating"><span class="review__stars" aria-hidden="true">★★★★★</span> <strong>{avg_txt}</strong> / 5 · średnia ocena w Google</p>
     </div>
     <div class="reviews" id="opinie-lista" style="--visible:{REVIEWS_VISIBLE}">
