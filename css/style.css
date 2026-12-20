@@ -289,7 +289,7 @@ main > .section:not(.section--blue) .reviews-toggle { color: #fff; border-color:
   .btn-row .btn { white-space: normal; text-align: center; }
   .btn-row--col { grid-template-columns: 1fr; }
 }
-@media (max-width: 640px) { .reviews:not(.is-open) .review:nth-child(n+4) { display: none; } }
+@media (max-width: 640px) { .reviews .review:nth-child(n+4) { display: none; } }
 @media (max-width: 760px) { .reviews { grid-template-columns: 1fr; grid-auto-rows: auto; } }
 /* Przyciski pod opiniami: równej szerokości */
 .reviews-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; max-width: 640px; margin: 1.5rem auto 0; }

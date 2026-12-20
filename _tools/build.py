@@ -40,7 +40,7 @@ REVIEWS = [
     ("Artem", 5, "Profesjonaliści! Obsługa klienta na najwyższym poziomie. Jeśli zastanawiasz się między tą a innymi stacjami, wybierz tę."),
     ("Dawid", 5, "Bardzo dobry i szybki serwis auta, dziękuję za miłą obsługę."),
 ]
-REVIEWS_VISIBLE = 6  # ile opinii widać od razu, reszta pod przyciskiem "Pokaż więcej"
+REVIEWS_VISIBLE = 6  # ile opinii pokazujemy na stronie (na telefonie 3), reszta jest w Google
 # Link do profilu firmy w Google Maps (przyciski "Zobacz wszystkie opinie" i "Wystaw opinię").
 GOOGLE_PROFILE = "https://maps.app.goo.gl/ijS3xtDMVVvyEhdz9"
 GOOGLE_REVIEW = ""  # bezpośredni link do formularza opinii (z Profilu Firmy w Google); jeśli pusty, prowadzi do GOOGLE_PROFILE
@@ -483,16 +483,10 @@ def reviews_section(r):
         <figcaption><strong>{escape(name)}</strong> · Opinia z Google</figcaption>
       </figure>'''
 
-    cards = "".join(card(*x) for x in REVIEWS)
-    more = '<p class="center"><button class="btn btn--outline reviews-toggle" type="button" aria-controls="opinie-lista" aria-expanded="false">Pokaż więcej opinii</button></p>' if len(REVIEWS) > REVIEWS_VISIBLE else ""
+    cards = "".join(card(*x) for x in REVIEWS[:REVIEWS_VISIBLE])
     avg = sum(int(x[1]) for x in REVIEWS) / len(REVIEWS)
     avg_txt = f"{avg:.1f}".replace(".", ",")
-    links = []
-    if GOOGLE_PROFILE:
-        links.append(f'<a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a>')
-    if GOOGLE_REVIEW or GOOGLE_PROFILE:
-        links.append(f'<a class="btn btn--outline" href="{GOOGLE_REVIEW or GOOGLE_PROFILE}" target="_blank" rel="noopener">Wystaw opinię</a>')
-    btns_html = f'<div class="reviews-buttons">{"".join(links)}</div>' if links else ""
+    btns_html = f'<p class="center" style="margin-top:2rem"><a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a></p>' if GOOGLE_PROFILE else ""
     return f'''<section class="section" aria-labelledby="opinie-h">
   <div class="container">
     <div class="center">
@@ -502,8 +496,7 @@ def reviews_section(r):
     <div class="reviews" id="opinie-lista" style="--visible:{REVIEWS_VISIBLE}">
       {cards}
     </div>
-    {more}
-    <div class="center">{btns_html}</div>
+    {btns_html}
   </div>
 </section>'''
 
