@@ -29,10 +29,21 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Fabryczna+10%2C+53-609+W
 # Opinie klientów z Google – wpisywane ręcznie (tylko prawdziwe opinie!).
 # Format: ("Imię", liczba gwiazdek 1-5, "Treść opinii"),
 REVIEWS = [
+    ("Piotr C.", 5, "Pełen profesjonalizm, rzetelność i świetne podejście do klienta. Usterka została szybko zdiagnozowana i sprawnie usunięta, bez naciągania na zbędne koszty. Wszystko dokładnie wyjaśnione przed naprawą, auto odebrane na czas i w pełni sprawne. Zdecydowanie polecam i na pewno wrócę!"),
+    ("Krzysztof M.", 5, "Fantastyczny warsztat i profesjonalna obsługa. Pomogli nam w podbramkowej sytuacji, kiedy byliśmy na urlopie 500 km od domu. Wykazali się ogromną empatią i profesjonalizmem. Właściwi ludzie na właściwym miejscu. Bardzo polecamy ten warsztat i pozdrawiamy całą ekipę!"),
+    ("Mateusz R.", 5, "Pełen profesjonalizm, świetny kontakt i terminowość. Wszystko dokładnie wytłumaczone, usterka usunięta sprawnie i bez zbędnego przeciągania. Bardzo doceniam uczciwe podejście do wyceny i dbałość o detale. Zdecydowanie 5/5!"),
+    ("Mini Mikki", 5, "Trafiłam tu przypadkowo, bo musiałam pilnie wymienić olej. Zaskoczyło mnie, że mogłam przyjechać od razu! Wszystko sprawnie, szybko i na temat. Ostateczna cena była nawet niższa niż zapowiedź. Na pewno wrócę, polecam za uczciwe podejście i świetną obsługę!"),
+    ("Kris J.", 5, "Warsztat zapewnia niespotykaną i autentyczną chęć pomocy w rozwiązaniu wszelkich problemów z samochodem. Panowie znają się na swojej pracy, są terminowi i mają sensowne ceny. Następnym razem też do nich pojadę."),
+    ("Michał P.", 5, "Fajny warsztat, chłopaki szybko ogarnęli mojego Nissana. I co jest fajne, naprawiają karoserię. Wszystko w jednym miejscu, polecam."),
+    ("Gosia G.", 5, "Z całego serca polecam! Pełen profesjonalizm i dobre podejście do klienta."),
+    ("Michał P.", 5, "Gorąco polecam. Super fachowcy, krótkie terminy i przystępne ceny! Jestem zadowolony ze współpracy."),
+    ("Artem", 5, "Profesjonaliści! Obsługa klienta na najwyższym poziomie. Jeśli zastanawiasz się między tą a innymi stacjami, wybierz tę."),
+    ("Dawid", 5, "Bardzo dobry i szybki serwis auta, dziękuję za miłą obsługę."),
 ]
+REVIEWS_VISIBLE = 6  # ile opinii widać od razu, reszta pod przyciskiem "Pokaż więcej"
 # Link do profilu firmy w Google Maps (przyciski "Zobacz wszystkie opinie" i "Wystaw opinię").
-GOOGLE_PROFILE = ""
-GOOGLE_REVIEW = ""  # link "Napisz opinię" z Google; jeśli pusty, używamy GOOGLE_PROFILE
+GOOGLE_PROFILE = "https://www.google.com/maps/search/?api=1&query=Serwis+z+Sercem+Fabryczna+10+Wroc%C5%82aw"
+GOOGLE_REVIEW = ""  # link "Napisz opinię" z Google; jeśli pusty, przycisk "Wystaw opinię" jest ukryty
 
 ICONS = {
     "phone": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>',
@@ -459,29 +470,35 @@ def reviews_section(r):
     if not REVIEWS:
         return ""
     from html import escape
-    cards = []
-    for name, stars, text in REVIEWS:
+
+    def card(name, stars, text):
         stars = max(1, min(5, int(stars)))
-        cards.append(f'''<figure class="review">
+        return f'''<figure class="review">
         <div class="review__stars" aria-label="Ocena: {stars} na 5">{"★" * stars}<span>{"★" * (5 - stars)}</span></div>
         <blockquote><p>{escape(text)}</p></blockquote>
         <figcaption><strong>{escape(name)}</strong> · Opinia z Google</figcaption>
-      </figure>''')
-    btns_html = ""
+      </figure>'''
+
+    cards = "".join(card(*x) for x in REVIEWS)
+    more = '<p class="center"><button class="btn btn--outline reviews-toggle" type="button" aria-controls="opinie-lista" aria-expanded="false">Pokaż więcej opinii</button></p>' if len(REVIEWS) > REVIEWS_VISIBLE else ""
+    avg = sum(int(x[1]) for x in REVIEWS) / len(REVIEWS)
+    avg_txt = f"{avg:.1f}".replace(".", ",")
+    links = []
     if GOOGLE_PROFILE:
-        write = GOOGLE_REVIEW or GOOGLE_PROFILE
-        btns_html = f'''<div class="btn-row btn-row--col" style="margin-top:2rem">
-        <a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a>
-        <a class="btn btn--outline" href="{write}" target="_blank" rel="noopener">Wystaw opinię</a>
-      </div>'''
+        links.append(f'<a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a>')
+    if GOOGLE_REVIEW:
+        links.append(f'<a class="btn btn--outline" href="{GOOGLE_REVIEW}" target="_blank" rel="noopener">Wystaw opinię</a>')
+    btns_html = f'<div class="btn-row btn-row--col" style="margin-top:2rem">{"".join(links)}</div>' if links else ""
     return f'''<section class="section" aria-labelledby="opinie-h">
   <div class="container">
     <div class="center">
       <h2 id="opinie-h">Opinie klientów<span class="h2-sub">Co mówią o nas kierowcy z Wrocławia</span></h2>
+      <p class="rating"><span class="review__stars" aria-hidden="true">★★★★★</span> <strong>{avg_txt}</strong> / 5 · średnia ocena w Google</p>
     </div>
-    <div class="reviews">
-      {"".join(cards)}
+    <div class="reviews" id="opinie-lista" style="--visible:{REVIEWS_VISIBLE}">
+      {cards}
     </div>
+    {more}
     <div class="center">{btns_html}</div>
   </div>
 </section>'''

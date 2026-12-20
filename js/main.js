@@ -43,3 +43,13 @@
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 })();
+
+// Opinie: "Pokaż więcej opinii"
+document.querySelectorAll('.reviews-toggle').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var list = document.getElementById(btn.getAttribute('aria-controls'));
+    var open = list.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Pokaż mniej opinii' : 'Pokaż więcej opinii';
+  });
+});
