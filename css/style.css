@@ -273,12 +273,12 @@ main .service, main .card, main .feature, main .steps li, main .faq details, mai
 main > .section:not(.section--blue) .feature p, main > .section:not(.section--blue) .steps p { color: var(--muted); }
 
 /* Opinie klientów: kolumny bez dziur, reszta po kliknięciu */
-.reviews { columns: 3 280px; column-gap: 1.2rem; margin-top: 2.5rem; }
-.review { break-inside: avoid; margin: 0 0 1.2rem; background: #fff; color: var(--text); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .8rem; }
+.reviews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1.2rem; margin-top: 2.5rem; }
+.review { margin: 0; background: #fff; color: var(--text); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .8rem; }
 .reviews:not(.is-open) .review:nth-child(n+7) { display: none; }
 .review__stars { color: #fbbc04; font-size: 1.25rem; letter-spacing: .1em; }
 .review__stars span { color: #d6dbe2; }
-.review blockquote { margin: 0; }
+.review blockquote { margin: 0; flex: 1; }
 .review blockquote p { margin: 0; color: var(--muted); }
 .review figcaption { font-size: .92rem; color: var(--muted); }
 .review figcaption strong { color: var(--text); }
@@ -290,3 +290,11 @@ main > .section:not(.section--blue) .reviews-toggle { color: #fff; border-color:
   .btn-row--col { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) { .reviews:not(.is-open) .review:nth-child(n+4) { display: none; } }
+@media (max-width: 760px) { .reviews { grid-template-columns: 1fr; grid-auto-rows: auto; } }
+/* Przyciski pod opiniami: równej szerokości */
+.reviews-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; max-width: 640px; margin: 1.5rem auto 0; }
+.reviews-buttons .btn { width: 100%; }
+@media (max-width: 640px) { .reviews-buttons { grid-template-columns: 1fr; } }
+.reviews-toggle { margin-top: 1.8rem; }
+.reviews-buttons { max-width: 760px; }
+@media (min-width: 641px) { .reviews-buttons .btn { white-space: nowrap; } }

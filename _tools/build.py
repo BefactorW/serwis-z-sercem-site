@@ -489,7 +489,7 @@ def reviews_section(r):
         links.append(f'<a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a>')
     if GOOGLE_REVIEW or GOOGLE_PROFILE:
         links.append(f'<a class="btn btn--outline" href="{GOOGLE_REVIEW or GOOGLE_PROFILE}" target="_blank" rel="noopener">Wystaw opinię</a>')
-    btns_html = f'<div class="btn-row btn-row--col" style="margin-top:2rem">{"".join(links)}</div>' if links else ""
+    btns_html = f'<div class="reviews-buttons">{"".join(links)}</div>' if links else ""
     return f'''<section class="section" aria-labelledby="opinie-h">
   <div class="container">
     <div class="center">
