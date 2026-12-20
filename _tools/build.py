@@ -410,21 +410,6 @@ def home(r):
   </div>
 </section>
 
-<section class="section section--soft" aria-labelledby="dlaczego-h">
-  <div class="container">
-    <div class="center">
-      <h2 id="dlaczego-h">Dlaczego Serwis z Sercem?</h2>
-      <p class="lead">Stawiamy na pełną przejrzystość. Przed rozpoczęciem jakichkolwiek prac dzwonimy do Ciebie i ustalamy koszt.</p>
-    </div>
-    <div class="grid grid--4" style="margin-top:2.5rem">
-      <div class="feature"><span class="feature__icon">{ICONS["eye"]}</span><h3>100% transparentności</h3><p>Żadnych niespodzianek na fakturze. Wiesz, za co płacisz, zanim zaczniemy pracę.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["shield"]}</span><h3>Bezpieczeństwo i uczciwość</h3><p>Nie wymyślamy usterek. Po wymianie pokazujemy Ci stare części.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["wrench"]}</span><h3>Kompleksowa obsługa</h3><p>Od wymiany oleju aż po wymianę silnika. Wszystko w jednym miejscu.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["chat"]}</span><h3>Jasna komunikacja</h3><p>Tłumaczymy po ludzku, co się dzieje z autem, i proponujemy części na różny budżet.</p></div>
-    </div>
-  </div>
-</section>
-
 <section class="section" aria-labelledby="jak-h">
   <div class="container">
     <div class="center">
