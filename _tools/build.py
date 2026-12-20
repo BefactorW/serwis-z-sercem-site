@@ -536,7 +536,7 @@ SERVICES = [
 # Format: ("Nazwa usługi", cena w zł, True jeśli "od")
 PRICES = [
     ("Serwis i diagnostyka", [
-        ("Wymiana oleju i filtra", 100, False),
+        ("Wymiana oleju i filtra", 100, True),
         ("Diagnostyka komputerowa", 100, False),
         ("Diagnostyka zawieszenia", 100, False),
         ("Endoskopia silnika", 200, True),
