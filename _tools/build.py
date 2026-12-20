@@ -367,7 +367,7 @@ def home(r):
     </div>
     <div class="grid grid--3" style="margin-top:2.5rem">
       <article class="card">
-        {img(r, "wymiana-oleju-vw-longlife", "Oleje silnikowe VW LongLife 0W-20 przygotowane do wymiany oleju w warsztacie Serwis z Sercem", "card__img", "(max-width: 760px) 100vw, 33vw")}
+        {img(r, "wymiana-filtra-kabinowego", "Wymiana filtrów podczas serwisu okresowego – stary i nowy filtr w warsztacie Serwis z Sercem", "card__img", "(max-width: 760px) 100vw, 33vw")}
         <div class="card__body">
           <h3>Serwis okresowy, przegląd i oleje</h3>
           <ul>
@@ -532,7 +532,7 @@ SERVICES = [
      "honda-civic-naprawa-zawieszenia", "Honda Civic bez przednich kół podczas naprawy zawieszenia"),
     ("serwis-okresowy", "Przegląd i serwis okresowy", "Regularny serwis to mniej awarii i dłuższe życie auta.",
      ["Kontrola wizualna stanu auta", "Wymiana oleju i filtrów", "Kontrola i wymiana płynów eksploatacyjnych", "Kontrola stanu opon"],
-     "wymiana-oleju-vw-longlife", "Oleje VW LongLife 0W-20 przygotowane do serwisu okresowego"),
+     "wymiana-filtra-kabinowego", "Wymiana filtrów podczas serwisu okresowego – stary i nowy filtr"),
     ("przed-zakupem", "Diagnostyka auta przed zakupem", "Kupujesz używane auto? Sprawdzimy je, zanim zapłacisz.",
      ["Kompleksowa kontrola przed zakupem", "Komputerowa diagnostyka silnika i elektroniki", "Diagnostyka zawieszenia na podnośniku", "Pomiar grubości powłoki lakierniczej", "Sprawdzenie pracy silnika"],
      "diagnostyka-komory-silnika", "Komora silnika podczas diagnostyki auta przed zakupem"),
@@ -547,7 +547,7 @@ SERVICES = [
      "bmw-po-naprawie", "Czarne BMW z odświeżonym lakierem i reflektorami"),
     ("detailing", "Detailing wnętrza", "Czyste i świeże wnętrze, jak po wyjeździe z salonu.",
      ["Odkurzanie wnętrza", "Pranie foteli i podłogi", "Punktowe usuwanie plam", "Ozonowanie i odgrzybianie klimatyzacji"],
-     "wymiana-filtra-kabinowego", "Wymiana filtra kabinowego – stary zabrudzony i nowy filtr"),
+     "serwis-klimatyzacji-wroclaw", "Czerwone auto podłączone do stacji klimatyzacji – ozonowanie i odgrzybianie klimatyzacji"),
 ]
 
 
