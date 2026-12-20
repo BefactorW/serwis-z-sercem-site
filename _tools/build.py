@@ -311,7 +311,7 @@ def contact_block(r, light=False):
         </div>'''
 
 
-MAP_IFRAME = '<iframe class="map" title="Mapa dojazdu – Serwis z Sercem, Fabryczna 10, Wrocław" src="https://www.google.com/maps?q=Fabryczna+10,+53-609+Wroc%C5%82aw&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'
+MAP_IFRAME = '<iframe class="map" title="Mapa dojazdu – Serwis z Sercem, Fabryczna 10, Wrocław" src="https://www.google.com/maps?q=Serwis+z+Sercem,+Fabryczna+10%2FB7,+53-609+Wroc%C5%82aw&amp;z=17&amp;hl=pl&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'
 
 
 def location_section(r):
