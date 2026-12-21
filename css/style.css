@@ -335,4 +335,10 @@ main > .section:not(.section--blue) .reviews-toggle { color: #fff; border-color:
   .site-header .container { gap: .5rem; }
   .lang { margin-left: auto; }
 }
+@media (max-width: 600px) {
+  .lang summary { font-size: .8rem; gap: .15rem; padding: .28rem .4rem .28rem .55rem; border-color: rgba(255,255,255,.28); }
+  .lang summary svg { width: 12px; height: 12px; }
+  .lang ul { top: calc(100% + .4rem); padding: .25rem; }
+  .lang li a { font-size: .85rem; padding: .5rem .55rem; }
+}
 .reviews-note { margin: .5rem 0 0; font-size: .9rem; color: #c5d0da; }
