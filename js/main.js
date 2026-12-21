@@ -1,4 +1,4 @@
-// Serwis z Sercem – menu mobilne i formularz rezerwacji
+// Serwis z Sercem – menu mobilne, wybór języka i formularz rezerwacji
 (function () {
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('nav');
@@ -6,6 +6,15 @@
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) document.querySelectorAll('details.lang[open]').forEach(function (d) { d.removeAttribute('open'); });
+    });
+    document.querySelectorAll('details.lang').forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (d.open && nav.classList.contains('is-open')) {
+          nav.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+      });
     });
   }
 
@@ -19,17 +28,21 @@
       e.preventDefault();
       if (!form.reportValidity()) return;
       var d = new FormData(form);
+      // Podpisy w wiadomości są w języku strony (data-msg z build.py)
+      var M = {};
+      try { M = JSON.parse(form.dataset.msg || '{}'); } catch (err) {}
+      function t(k, pl) { return M[k] || pl; }
       var lines = [
-        (form.dataset.booking === 'firma' ? 'Zapytanie o współpracę (firma)' : 'Rezerwacja wizyty'),
-        'Imię: ' + (d.get('imie') || ''),
-        'Telefon: ' + (d.get('telefon') || ''),
-        'E-mail: ' + (d.get('email') || '')
+        t('title', form.dataset.booking === 'firma' ? 'Zapytanie o współpracę (firma)' : 'Rezerwacja wizyty'),
+        t('imie', 'Imię') + ': ' + (d.get('imie') || ''),
+        t('telefon', 'Telefon') + ': ' + (d.get('telefon') || ''),
+        t('email', 'E-mail') + ': ' + (d.get('email') || '')
       ];
-      if (d.get('firma')) lines.push('Firma: ' + d.get('firma'));
-      if (d.get('flota')) lines.push('Liczba aut: ' + d.get('flota'));
-      if (d.get('auto')) lines.push('Auto: ' + d.get('auto'));
-      if (d.get('naped')) lines.push('Napęd: ' + d.get('naped'));
-      lines.push('Opis: ' + (d.get('opis') || ''));
+      if (d.get('firma')) lines.push(t('firma', 'Firma') + ': ' + d.get('firma'));
+      if (d.get('flota')) lines.push(t('flota', 'Liczba aut') + ': ' + d.get('flota'));
+      if (d.get('auto')) lines.push(t('auto', 'Auto') + ': ' + d.get('auto'));
+      if (d.get('naped')) lines.push(t('naped', 'Napęd') + ': ' + d.get('naped'));
+      lines.push(t('opis', 'Opis') + ': ' + (d.get('opis') || ''));
       var text = lines.join('\n');
       var via = e.submitter && e.submitter.value === 'email' ? 'email' : 'whatsapp';
       if (via === 'email') {
@@ -44,12 +57,17 @@
   if (y) y.textContent = new Date().getFullYear();
 })();
 
-// Opinie: "Pokaż więcej opinii"
-document.querySelectorAll('.reviews-toggle').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var list = document.getElementById(btn.getAttribute('aria-controls'));
-    var open = list.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.textContent = open ? 'Pokaż mniej opinii' : 'Pokaż więcej opinii';
+// Wybór języka: zamknij listę po kliknięciu obok albo klawiszem Esc
+document.addEventListener('click', function (e) {
+  document.querySelectorAll('details.lang[open]').forEach(function (d) {
+    if (!d.contains(e.target)) d.removeAttribute('open');
+  });
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('details.lang[open]').forEach(function (d) {
+    d.removeAttribute('open');
+    var s = d.querySelector('summary');
+    if (s) s.focus();
   });
 });

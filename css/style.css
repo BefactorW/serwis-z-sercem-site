@@ -69,12 +69,12 @@ p { margin: 0 0 1em; }
 .site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; }
 .logo img { width: 150px; }
 .nav ul { list-style: none; display: flex; gap: .3rem; margin: 0; padding: 0; align-items: center; }
-.nav a { color: #fff; text-decoration: none; font-weight: 600; padding: .5rem .8rem; border-radius: 8px; }
+.nav a { color: #fff; text-decoration: none; font-weight: 600; padding: .5rem .8rem; border-radius: 8px; white-space: nowrap; }
 .nav a:hover, .nav a[aria-current="page"] { background: rgba(255,255,255,.14); }
 .nav .btn { margin-left: .5rem; padding: .6rem 1.2rem; }
 .nav-toggle { display: none; background: none; border: 0; color: #fff; padding: .5rem; cursor: pointer; }
 .nav-toggle svg { width: 30px; height: 30px; }
-@media (max-width: 880px) {
+@media (max-width: 1080px) {
   .nav-toggle { display: block; }
   .nav { position: absolute; top: 100%; left: 0; right: 0; background: var(--blue-dark); display: none; padding: 1rem 1.25rem 1.5rem; }
   .nav.is-open { display: block; }
@@ -158,6 +158,9 @@ p { margin: 0 0 1em; }
 .hours { border-collapse: collapse; width: 100%; max-width: 360px; }
 .hours td { padding: .25rem 0; }
 .hours td:last-child { text-align: right; font-weight: 600; }
+.contact-item > div { flex: 1; min-width: 0; }
+.hours td:first-child { padding-right: .75rem; }
+.hours td:last-child { white-space: nowrap; }
 .map { border: 0; width: 100%; min-height: 360px; border-radius: var(--radius); box-shadow: var(--shadow); }
 .form { background: #fff; color: var(--text); border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 2.5rem); box-shadow: var(--shadow); display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
 .form h2, .form h3 { grid-column: 1 / -1; }
@@ -201,7 +204,7 @@ p { margin: 0 0 1em; }
 /* Pływający przycisk telefonu (mobile) */
 .float-call { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: none; width: 60px; height: 60px; border-radius: 50%; background: var(--red); color: #fff; box-shadow: 0 8px 24px rgba(244,0,0,.45); place-items: center; }
 .float-call svg { width: 28px; height: 28px; }
-@media (max-width: 880px) { .float-call { display: grid; } }
+@media (max-width: 1080px) { .float-call { display: grid; } }
 
 .breadcrumbs { font-size: .9rem; margin-bottom: 1rem; color: #c3ccd6; }
 .breadcrumbs a { color: #fff; }
@@ -314,3 +317,23 @@ main > .section:not(.section--blue) .reviews-toggle { color: #fff; border-color:
 .price-grid { align-items: stretch; }
 .card__body .price-line { margin-top: auto; padding-top: .5rem; }
 .card__body .price-line + .btn { margin-top: 0; }
+
+/* Wybór języka (PL / EN / RU / UA) */
+.nav { margin-left: auto; }
+.lang { position: relative; flex: none; }
+.lang summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .3rem; color: #fff; font-weight: 700; font-size: .95rem; letter-spacing: .03em; padding: .5rem .7rem .5rem .85rem; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; user-select: none; }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary::marker { content: ""; }
+.lang summary:hover, .lang[open] summary { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.6); }
+.lang summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lang summary svg { width: 16px; height: 16px; transition: transform .2s; }
+.lang[open] summary svg { transform: rotate(180deg); }
+.lang ul { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 70; list-style: none; margin: 0; padding: .4rem; min-width: 190px; background: var(--blue-dark); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; box-shadow: 0 14px 34px rgba(0,0,0,.4); }
+.lang li a { display: flex; align-items: center; gap: .7rem; color: #fff; text-decoration: none; padding: .6rem .75rem; border-radius: 8px; font-weight: 500; white-space: nowrap; }
+.lang li a b { min-width: 1.9em; font-weight: 700; }
+.lang li a:hover, .lang li a:focus-visible { background: rgba(255,255,255,.12); }
+@media (max-width: 1080px) {
+  .site-header .container { gap: .5rem; }
+  .lang { margin-left: auto; }
+}
+.reviews-note { margin: .5rem 0 0; font-size: .9rem; color: #c5d0da; }

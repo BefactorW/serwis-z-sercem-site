@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Generuje strony HTML serwisu Serwis z Sercem.
+"""Generuje strony HTML serwisu Serwis z Sercem (PL + EN, RU, UA).
 
 Wspólny nagłówek, stopka i dane firmy są tutaj w jednym miejscu.
+Teksty piszemy po polsku, tłumaczenia są w _tools/tlumaczenia/.
 Po zmianie uruchom:  python3 _tools/build.py
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -63,47 +65,119 @@ ICONS = {
     "car": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M3 12h18"/></svg>',
     "calendar": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     "user": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    "chevron": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
 }
+
+# ---------------------------------------------------------------- JĘZYKI
+# Polski jest głównym językiem (adresy bez prefiksu). Pozostałe wersje mają
+# własne foldery. Tłumaczenia są w _tools/tlumaczenia/<kod>.py jako słownik
+# {"tekst po polsku": "tłumaczenie"}. Jeśli tekst po polsku się zmieni,
+# trzeba zmienić go też w tłumaczeniach (build pokaże, czego brakuje).
+LANGS = ["pl", "en", "ru", "uk"]
+LANG_INFO = {
+    # kod: (folder, skrót na przycisku, nazwa języka, og:locale, hl dla mapy)
+    "pl": ("", "PL", "Polski", "pl_PL", "pl"),
+    "en": ("en/", "EN", "English", "en_GB", "en"),
+    "ru": ("ru/", "RU", "Русский", "ru_RU", "ru"),
+    "uk": ("ua/", "UA", "Українська", "uk_UA", "uk"),
+}
+SLUGS = {
+    "pl": {"index": "", "uslugi": "uslugi/", "dla-firm": "dla-firm/", "o-nas": "o-nas/", "kontakt": "kontakt/"},
+    "en": {"index": "", "uslugi": "services/", "dla-firm": "for-business/", "o-nas": "about/", "kontakt": "contact/"},
+    "ru": {"index": "", "uslugi": "uslugi/", "dla-firm": "dlya-biznesa/", "o-nas": "o-nas/", "kontakt": "kontakty/"},
+    "uk": {"index": "", "uslugi": "posluhy/", "dla-firm": "dlya-biznesu/", "o-nas": "pro-nas/", "kontakt": "kontakty/"},
+}
+LANG = "pl"  # język aktualnie generowanych stron
+TR = {}
+MISSING = {}
+
+
+def load_translations():
+    import importlib.util
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tlumaczenia")
+    for lang in LANGS[1:]:
+        spec = importlib.util.spec_from_file_location("tr_" + lang, os.path.join(folder, lang + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        TR[lang] = mod.T
+
+
+USED = {}
+
+
+def _(s):
+    """Tłumaczy tekst na aktualny język (po polsku zwraca bez zmian)."""
+    if LANG == "pl":
+        return s
+    t = TR[LANG].get(s)
+    if t is None:
+        MISSING.setdefault(LANG, []).append(s)
+        return s
+    USED.setdefault(LANG, set()).add(s)
+    return t
+
+
+def _c(ctx, s):
+    """Jak _(), ale z kontekstem ("krok|Kontakt"), gdy to samo polskie słowo
+    w innym miejscu trzeba przetłumaczyć inaczej. Bez wpisu z kontekstem
+    używa zwykłego tłumaczenia."""
+    if LANG != "pl" and ctx and (ctx + "|" + s) in TR[LANG]:
+        USED.setdefault(LANG, set()).add(ctx + "|" + s)
+        return TR[LANG][ctx + "|" + s]
+    return _(s)
+
+
+def path_of(lang, key):
+    """Adres strony względem głównego katalogu, np. 'en/services/'."""
+    return LANG_INFO[lang][0] + SLUGS[lang][key]
+
+
+def L(r, key):
+    """Link do strony w aktualnym języku."""
+    return r + path_of(LANG, key)
+
 
 NAV = [
-    ("index", "", "Home"),
-    ("uslugi", "uslugi/", "Usługi"),
-    ("dla-firm", "dla-firm/", "Dla Firm"),
-    ("o-nas", "o-nas/", "O nas"),
-    ("kontakt", "kontakt/", "Kontakt"),
+    ("index", "Home"),
+    ("uslugi", "Usługi"),
+    ("dla-firm", "Dla Firm"),
+    ("o-nas", "O nas"),
+    ("kontakt", "Kontakt"),
 ]
 
-BUSINESS = {
-    "@type": "AutoRepair",
-    "@id": SITE + "/#warsztat",
-    "name": "Serwis z Sercem",
-    "legalName": "Serwis Z Sercem Sp. z o.o.",
-    "description": "Warsztat samochodowy we Wrocławiu: serwis okresowy, wymiana oleju, naprawa hamulców i zawieszenia, mechanika silnikowa, diagnostyka auta przed zakupem.",
-    "url": SITE + "/",
-    "telephone": PHONE_RAW,
-    "email": EMAIL,
-    "image": SITE + "/img/og-serwis-z-sercem.jpg",
-    "logo": SITE + "/img/logo-serwis-z-sercem.png",
-    "priceRange": "$$",
-    "taxID": "8971974631",
-    "address": {
-        "@type": "PostalAddress",
-        "streetAddress": STREET,
-        "postalCode": POSTAL,
-        "addressLocality": CITY,
-        "addressRegion": "dolnośląskie",
-        "addressCountry": "PL",
-    },
-    "areaServed": {"@type": "City", "name": "Wrocław"},
-    "openingHoursSpecification": [{
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "08:00",
-        "closes": "17:00",
-    }],
-    "hasMap": MAPS,
-    "sameAs": [FB, IG, MAPS],
-}
+
+def business():
+    return {
+        "@type": "AutoRepair",
+        "@id": SITE + "/#warsztat",
+        "name": "Serwis z Sercem",
+        "legalName": "Serwis Z Sercem Sp. z o.o.",
+        "description": _("Warsztat samochodowy we Wrocławiu: serwis okresowy, wymiana oleju, naprawa hamulców i zawieszenia, mechanika silnikowa, diagnostyka auta przed zakupem."),
+        "url": SITE + "/",
+        "telephone": PHONE_RAW,
+        "email": EMAIL,
+        "image": SITE + "/img/og-serwis-z-sercem.jpg",
+        "logo": SITE + "/img/logo-serwis-z-sercem.png",
+        "priceRange": "$$",
+        "taxID": "8971974631",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": STREET,
+            "postalCode": POSTAL,
+            "addressLocality": CITY,
+            "addressRegion": "dolnośląskie",
+            "addressCountry": "PL",
+        },
+        "areaServed": {"@type": "City", "name": "Wrocław"},
+        "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "08:00",
+            "closes": "17:00",
+        }],
+        "hasMap": MAPS,
+        "sameAs": [FB, IG, MAPS],
+    }
 
 
 def img(r, name, alt, cls="", sizes="(max-width: 760px) 100vw, 50vw", lazy=True, w=None, h=None):
@@ -121,58 +195,72 @@ def img(r, name, alt, cls="", sizes="(max-width: 760px) 100vw, 50vw", lazy=True,
 def btns(r, light=True):
     ghost = "btn--ghost" if light else "btn--outline"
     return f'''<div class="btn-row">
-          <a class="btn btn--red" href="tel:{PHONE_RAW}">{ICONS["phone"]} Umów wizytę</a>
+          <a class="btn btn--red" href="tel:{PHONE_RAW}">{ICONS["phone"]} {_("Umów wizytę")}</a>
           <a class="btn {ghost}" href="{WA}" target="_blank" rel="noopener">{ICONS["whatsapp"]} WhatsApp</a>
           <a class="btn {ghost}" href="{TG}" target="_blank" rel="noopener">{ICONS["telegram"]} Telegram</a>
         </div>'''
 
 
+def lang_switcher(r, key):
+    """Przełącznik języka: prowadzi do tej samej strony w innym języku."""
+    key = key or "index"
+    folder, code, name, *_x = LANG_INFO[LANG]
+    items = []
+    for lang in LANGS:
+        if lang == LANG:
+            continue
+        _f, c, n, *_y = LANG_INFO[lang]
+        items.append(f'<li><a href="{r}{path_of(lang, key)}" hreflang="{lang}" lang="{lang}"><b>{c}</b> {n}</a></li>')
+    return f'''<details class="lang">
+      <summary aria-label="{_("Wybierz język")}: {name}">{code}{ICONS["chevron"]}</summary>
+      <ul>{"".join(items)}</ul>
+    </details>'''
+
+
 def header(r, active):
     items = []
-    for key, href, label in NAV:
+    for key, label in NAV:
         cur = ' aria-current="page"' if key == active else ""
-        items.append(f'<li><a href="{r}{href}"{cur}>{label}</a></li>')
-    return f'''<a class="skip-link" href="#tresc">Przejdź do treści</a>
+        items.append(f'<li><a href="{L(r, key)}"{cur}>{_(label)}</a></li>')
+    return f'''<a class="skip-link" href="#tresc">{_("Przejdź do treści")}</a>
 <header class="site-header">
   <div class="container">
-    <a class="logo" href="{r}" aria-label="Serwis z Sercem – strona główna">
-      <img src="{r}img/logo-serwis-z-sercem.png" alt="Serwis z Sercem – warsztat samochodowy Wrocław" width="150" height="55">
+    <a class="logo" href="{L(r, "index")}" aria-label="{_("Serwis z Sercem – strona główna")}">
+      <img src="{r}img/logo-serwis-z-sercem.png" alt="{_("Serwis z Sercem – warsztat samochodowy Wrocław")}" width="150" height="55">
     </a>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav">{ICONS["menu"]}</button>
-    <nav class="nav" id="nav" aria-label="Główna nawigacja">
+    <nav class="nav" id="nav" aria-label="{_("Główna nawigacja")}">
       <ul>
         {"".join(items)}
         <li><a class="btn btn--red" href="tel:{PHONE_RAW}">{ICONS["phone"]} {PHONE}</a></li>
       </ul>
     </nav>
+    {lang_switcher(r, active)}
+    <button class="nav-toggle" aria-label="{_("Menu")}" aria-expanded="false" aria-controls="nav">{ICONS["menu"]}</button>
   </div>
 </header>'''
 
 
 def footer(r):
+    pages = "".join(f'<li><a href="{L(r, k)}">{_("Strona główna") if k == "index" else _(label)}</a></li>' for k, label in NAV)
     return f'''<footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div>
         <img src="{r}img/logo-serwis-z-sercem.png" alt="Serwis z Sercem" width="170" height="63" loading="lazy">
-        <p>Naprawiamy auta z głową, traktujemy ludzi z sercem.</p>
+        <p>{_("Naprawiamy auta z głową, traktujemy ludzi z sercem.")}</p>
         <div class="social">
           <a href="{FB}" target="_blank" rel="noopener" aria-label="Facebook Serwis z Sercem">{ICONS["facebook"]}</a>
           <a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram Serwis z Sercem">{ICONS["instagram"]}</a>
         </div>
       </div>
       <div>
-        <h2>Strony</h2>
+        <h2>{_("Strony")}</h2>
         <ul>
-          <li><a href="{r}">Strona główna</a></li>
-          <li><a href="{r}uslugi/">Usługi</a></li>
-          <li><a href="{r}dla-firm/">Dla Firm</a></li>
-          <li><a href="{r}o-nas/">O nas</a></li>
-          <li><a href="{r}kontakt/">Kontakt</a></li>
+          {pages}
         </ul>
       </div>
       <div>
-        <h2>Kontakt</h2>
+        <h2>{_("Kontakt")}</h2>
         <ul>
           <li><a href="tel:{PHONE_RAW}">{PHONE}</a></li>
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
@@ -180,15 +268,15 @@ def footer(r):
         </ul>
       </div>
       <div>
-        <h2>Godziny otwarcia</h2>
+        <h2>{_("Godziny otwarcia")}</h2>
         <ul>
-          <li>Poniedziałek–Piątek: <span style="white-space:nowrap">8:00–17:00</span></li>
-          <li>Sobota: po uzgodnieniu</li>
-          <li>Niedziela: nieczynne</li>
+          <li>{_("Poniedziałek–Piątek")}: <span style="white-space:nowrap">8:00–17:00</span></li>
+          <li>{_("Sobota")}: {_("po uzgodnieniu")}</li>
+          <li>{_("Niedziela")}: {_("nieczynne")}</li>
         </ul>
       </div>
       <div>
-        <h2>Dane firmy</h2>
+        <h2>{_("Dane firmy")}</h2>
         <ul>
           <li>Serwis Z Sercem Sp. z o.o.</li>
           <li>NIP 8971974631</li>
@@ -200,37 +288,63 @@ def footer(r):
     </div>
   </div>
 </footer>
-<a class="float-call" href="tel:{PHONE_RAW}" aria-label="Zadzwoń: {PHONE}">{ICONS["phone"]}</a>
+<a class="float-call" href="tel:{PHONE_RAW}" aria-label="{_("Zadzwoń")}: {PHONE}">{ICONS["phone"]}</a>
 <script src="{r}js/main.js" defer></script>'''
 
 
-def page(path, active, title, desc, body, schema=None, crumbs=None):
-    depth = path.count("/")
-    r = "../" * depth
+def preview_links(html):
+    """Podgląd bez serwera: linki do folderów dostają jawne index.html."""
+    def fix(m):
+        h = m.group(1)
+        if h.startswith(("http:", "https:", "mailto:", "tel:", "#", "data:")):
+            return m.group(0)
+        path, sep, frag = h.partition("#")
+        if path == "" or path.endswith("/"):
+            path += "index.html"
+            return f'href="{path}{sep}{frag}"'
+        return m.group(0)
+    return re.sub(r'href="([^"]*)"', fix, html)
+
+
+def page(key, title, desc, body, schema=None, path=None):
+    """Zapisuje stronę. key: index/uslugi/dla-firm/o-nas/kontakt albo None (404)."""
+    if path is None:
+        path = path_of(LANG, key) + "index.html"
+    r = "../" * path.count("/")
+    if key is None and not PREVIEW:
+        r = "/"  # strona 404 może się pokazać pod dowolnym adresem
     url = SITE + "/" + (path[:-len("index.html")] if path.endswith("index.html") else path)
-    graph = [BUSINESS]
-    if crumbs:
+    graph = [business()]
+    if key and key != "index":
+        label = dict(NAV)[key]
         graph.append({
             "@type": "BreadcrumbList",
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + "/" + u}
-                for i, (n, u) in enumerate([("Strona główna", "")] + crumbs)
+                for i, (n, u) in enumerate([(_("Strona główna"), path_of(LANG, "index")), (_(label), path_of(LANG, key))])
             ],
         })
     if schema:
-        graph.extend(schema)
+        graph.extend(schema())
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1)
+    locale = LANG_INFO[LANG][3]
+    alt = ""
+    if key:
+        links = [f'<link rel="alternate" hreflang="{l}" href="{SITE}/{path_of(l, key)}">' for l in LANGS]
+        links.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}/{path_of("pl", key)}">')
+        links += [f'<meta property="og:locale:alternate" content="{LANG_INFO[l][3]}">' for l in LANGS if l != LANG]
+        alt = "\n".join(links) + "\n"
     html = f'''<!DOCTYPE html>
-<html lang="pl">
+<html lang="{LANG}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#1f3142">
+{alt}<meta name="theme-color" content="#1f3142">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="pl_PL">
+<meta property="og:locale" content="{locale}">
 <meta property="og:site_name" content="Serwis z Sercem">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
@@ -245,7 +359,7 @@ def page(path, active, title, desc, body, schema=None, crumbs=None):
 </script>
 </head>
 <body>
-{header(r, active)}
+{header(r, key)}
 <main id="tresc">
 {body(r)}
 </main>
@@ -254,9 +368,7 @@ def page(path, active, title, desc, body, schema=None, crumbs=None):
 </html>
 '''
     if PREVIEW:
-        import re as _re
-        html = _re.sub(r'href="((?:\.\./)*)((?:uslugi|dla-firm|o-nas|kontakt)/)?(#[^"]*)?"',
-                       lambda m: f'href="{m.group(1)}{m.group(2) or ""}index.html{m.group(3) or ""}"' if (m.group(2) or m.group(1) or m.group(0) == 'href=""') else m.group(0), html)
+        html = preview_links(html)
     out = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -265,77 +377,99 @@ def page(path, active, title, desc, body, schema=None, crumbs=None):
 
 
 def booking_form(r, firma=False):
+    req = '<span class="req">*</span>'
     if firma:
-        extra = '''<div><label for="firma">Nazwa firmy <span class="req">*</span></label><input id="firma" name="firma" required autocomplete="organization"></div>
-        <div><label for="flota">Liczba samochodów we flocie</label><input id="flota" name="flota" inputmode="numeric" placeholder="np. 5"></div>'''
-        title = "Zapytaj o warunki współpracy"
-        opis = "Czego potrzebujecie? (np. przeglądy floty, naprawy, stała obsługa) <span class=\"req\">*</span>"
+        extra = f'''<div><label for="firma">{_("Nazwa firmy")} {req}</label><input id="firma" name="firma" required autocomplete="organization"></div>
+        <div><label for="flota">{_("Liczba samochodów we flocie")}</label><input id="flota" name="flota" inputmode="numeric" placeholder="{_("np. 5")}"></div>'''
+        title = _("Zapytaj o warunki współpracy")
+        opis = _("Czego potrzebujecie? (np. przeglądy floty, naprawy, stała obsługa)") + " " + req
         kind = "firma"
     else:
-        extra = '''<div><label for="auto">Marka i model auta <span class="req">*</span></label><input id="auto" name="auto" required placeholder="np. Volkswagen Passat 2015"></div>
-        <div><label for="naped">Rodzaj napędu <span class="req">*</span></label>
+        opts = "".join(f"<option>{_(o)}</option>" for o in ["Benzyna", "Benzyna + LPG", "Diesel", "Hybryda", "Elektryczny (EV)"])
+        extra = f'''<div><label for="auto">{_("Marka i model auta")} {req}</label><input id="auto" name="auto" required placeholder="{_("np. Volkswagen Passat 2015")}"></div>
+        <div><label for="naped">{_("Rodzaj napędu")} {req}</label>
           <select id="naped" name="naped" required>
-            <option value="">Wybierz…</option>
-            <option>Benzyna</option><option>Benzyna + LPG</option><option>Diesel</option><option>Hybryda</option><option>Elektryczny (EV)</option>
+            <option value="">{_("Wybierz…")}</option>
+            {opts}
           </select></div>'''
-        title = "Umów się na bezstresową wizytę"
-        opis = "Opis zgłoszenia (co się dzieje z autem?)"
+        title = _("Umów się na bezstresową wizytę")
+        opis = _("Opis zgłoszenia (co się dzieje z autem?)")
         kind = "wizyta"
-    return f'''<form class="form" data-booking="{kind}">
+    # Podpisy w wiadomości WhatsApp / e-mail (w języku klienta)
+    msg = {
+        "title": _("Zapytanie o współpracę (firma)") if firma else _("Rezerwacja wizyty"),
+        "imie": _("Imię"), "telefon": _("Telefon"), "email": "E-mail", "firma": _("Firma"),
+        "flota": _("Liczba aut"), "auto": _("Auto"), "naped": _("Napęd"), "opis": _("Opis"),
+    }
+    from html import escape
+    msg_attr = escape(json.dumps(msg, ensure_ascii=False), quote=True)
+    return f'''<form class="form" data-booking="{kind}" data-msg="{msg_attr}">
         <h2>{title}</h2>
-        <div><label for="imie">Imię <span class="req">*</span></label><input id="imie" name="imie" required autocomplete="given-name"></div>
-        <div><label for="telefon">Numer telefonu <span class="req">*</span></label><input id="telefon" name="telefon" type="tel" required autocomplete="tel"></div>
-        <div class="full"><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div><label for="imie">{_("Imię")} {req}</label><input id="imie" name="imie" required autocomplete="given-name"></div>
+        <div><label for="telefon">{_("Numer telefonu")} {req}</label><input id="telefon" name="telefon" type="tel" required autocomplete="tel"></div>
+        <div class="full"><label for="email">E-mail {req}</label><input id="email" name="email" type="email" required autocomplete="email"></div>
         {extra}
         <div class="full"><label for="opis">{opis}</label><textarea id="opis" name="opis"{" required" if firma else ""}></textarea></div>
-        <label class="consent full"><input type="checkbox" required> Wyrażam zgodę na przetwarzanie moich danych osobowych przez Serwis Z Sercem Sp. z o.o. w celu obsługi zgłoszenia.</label>
+        <label class="consent full"><input type="checkbox" required> {_("Wyrażam zgodę na przetwarzanie moich danych osobowych przez Serwis Z Sercem Sp. z o.o. w celu obsługi zgłoszenia.")}</label>
         <div class="full btn-row">
-          <button class="btn btn--red" type="submit" value="whatsapp">{ICONS["whatsapp"]} Wyślij przez WhatsApp</button>
-          <button class="btn btn--outline" type="submit" value="email">{ICONS["mail"]} Wyślij e-mailem</button>
+          <button class="btn btn--red" type="submit" value="whatsapp">{ICONS["whatsapp"]} {_("Wyślij przez WhatsApp")}</button>
+          <button class="btn btn--outline" type="submit" value="email">{ICONS["mail"]} {_("Wyślij e-mailem")}</button>
         </div>
-        <p class="note full"><span class="req">*</span> pole obowiązkowe. Odezwiemy się najszybciej, jak to możliwe. Wolisz porozmawiać? Zadzwoń: <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
+        <p class="note full">{req} {_("pole obowiązkowe. Odezwiemy się najszybciej, jak to możliwe. Wolisz porozmawiać? Zadzwoń:")} <a href="tel:{PHONE_RAW}">{PHONE}</a></p>
       </form>'''
+
+
+def hours_rows():
+    return f'''<tr><td>{_("Poniedziałek–Piątek")}</td><td>8:00–17:00</td></tr>
+              <tr><td>{_("Sobota")}</td><td>{_("po uzgodnieniu")}</td></tr>
+              <tr><td>{_("Niedziela")}</td><td>{_("nieczynne")}</td></tr>'''
 
 
 def contact_block(r, light=False):
     return f'''<div class="contact-box">
-          <div class="contact-item"><span class="feature__icon">{ICONS["pin"]}</span><div><strong>Adres</strong><a href="{MAPS}" target="_blank" rel="noopener">{STREET}, {POSTAL} {CITY}</a></div></div>
-          <div class="contact-item"><span class="feature__icon">{ICONS["phone"]}</span><div><strong>Telefon</strong><a href="tel:{PHONE_RAW}">{PHONE}</a></div></div>
+          <div class="contact-item"><span class="feature__icon">{ICONS["pin"]}</span><div><strong>{_("Adres")}</strong><a href="{MAPS}" target="_blank" rel="noopener">{STREET}, {POSTAL} {CITY}</a></div></div>
+          <div class="contact-item"><span class="feature__icon">{ICONS["phone"]}</span><div><strong>{_("Telefon")}</strong><a href="tel:{PHONE_RAW}">{PHONE}</a></div></div>
           <div class="contact-item"><span class="feature__icon">{ICONS["mail"]}</span><div><strong>E-mail</strong><a href="mailto:{EMAIL}">{EMAIL}</a></div></div>
-          <div class="contact-item"><span class="feature__icon">{ICONS["clock"]}</span><div><strong>Godziny otwarcia</strong>
+          <div class="contact-item"><span class="feature__icon">{ICONS["clock"]}</span><div><strong>{_("Godziny otwarcia")}</strong>
             <table class="hours"><tbody>
-              <tr><td>Poniedziałek–Piątek</td><td>8:00–17:00</td></tr>
-              <tr><td>Sobota</td><td>po uzgodnieniu</td></tr>
-              <tr><td>Niedziela</td><td>nieczynne</td></tr>
+              {hours_rows()}
             </tbody></table></div></div>
         </div>'''
 
 
-MAP_IFRAME = '<iframe class="map" title="Mapa dojazdu – Serwis z Sercem, Fabryczna 10, Wrocław" src="https://www.google.com/maps?q=Serwis+z+Sercem,+Fabryczna+10%2FB7,+53-609+Wroc%C5%82aw&amp;z=17&amp;hl=pl&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'
+def map_iframe():
+    hl = LANG_INFO[LANG][4]
+    return f'<iframe class="map" title="{_("Mapa dojazdu – Serwis z Sercem, Fabryczna 10, Wrocław")}" src="https://www.google.com/maps?q=Serwis+z+Sercem,+Fabryczna+10%2FB7,+53-609+Wroc%C5%82aw&amp;z=17&amp;hl={hl}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'
 
 
 def location_section(r):
     return f'''<section class="section" id="dojazd" aria-labelledby="dojazd-h">
   <div class="container grid grid--2">
     <div>
-      <h2 id="dojazd-h">Tu znajdziesz Serwis z Sercem</h2>
+      <h2 id="dojazd-h">{_("Tu znajdziesz Serwis z Sercem")}</h2>
       {contact_block(r)}
     </div>
-    {MAP_IFRAME}
+    {map_iframe()}
   </div>
 </section>'''
 
 
 def form_section(r, firma=False):
-    return f'''<section class="section section--blue" id="rezerwacja" aria-label="Formularz kontaktowy">
+    if firma:
+        h2 = _("Porozmawiajmy o obsłudze Waszej floty")
+        lead = _("Masz pytania odnośnie współpracy? Skontaktuj się z nami, wszystko wyjaśnimy i zaproponujemy najlepsze warunki.")
+    else:
+        h2 = _("Nie oszczędzamy na bezpieczeństwie Twoim i Twoich bliskich")
+        lead = _("Stosujemy certyfikowane części w rozsądnych cenach. Nie proponujemy zbędnych usług, ale zawsze powiemy, co zagraża Twojemu bezpieczeństwu na drodze.")
+    return f'''<section class="section section--blue" id="rezerwacja" aria-label="{_("Formularz kontaktowy")}">
   <div class="container grid grid--2">
     <div>
-      <h2>{"Porozmawiajmy o obsłudze Waszej floty" if firma else "Nie oszczędzamy na bezpieczeństwie Twoim i Twoich bliskich"}</h2>
-      <p class="lead">{"Masz pytania odnośnie współpracy? Skontaktuj się z nami, wszystko wyjaśnimy i zaproponujemy najlepsze warunki." if firma else "Stosujemy certyfikowane części w rozsądnych cenach. Nie proponujemy zbędnych usług, ale zawsze powiemy, co zagraża Twojemu bezpieczeństwu na drodze."}</p>
+      <h2>{h2}</h2>
+      <p class="lead">{lead}</p>
       <ul class="checklist">
-        <li>Wycena przed rozpoczęciem pracy</li>
-        <li>Telefon i akceptacja kosztów przed każdą naprawą</li>
-        <li>Pokazujemy stare części po wymianie</li>
+        <li>{_("Wycena przed rozpoczęciem pracy")}</li>
+        <li>{_("Telefon i akceptacja kosztów przed każdą naprawą")}</li>
+        <li>{_("Pokazujemy stare części po wymianie")}</li>
       </ul>
     </div>
     {booking_form(r, firma)}
@@ -344,16 +478,65 @@ def form_section(r, firma=False):
 
 
 # ---------------------------------------------------------------- HOME
+HOME_CARDS = [
+    ("wymiana-filtra-kabinowego", "Wymiana filtrów podczas serwisu okresowego – stary i nowy filtr w warsztacie Serwis z Sercem",
+     "Serwis okresowy, przegląd i oleje",
+     ["Wymiana oleju i filtrów", "Wymiana i kontrola płynów eksploatacyjnych", "Pełna kontrola stanu technicznego"],
+     ("Wymiana oleju i filtra", None), "serwis-okresowy"),
+    ("regeneracja-zacisku-hamulcowego", "Wyregenerowany czerwony zacisk hamulcowy z nową tarczą – naprawa hamulców Wrocław",
+     "Diagnostyka i naprawa zawieszenia oraz hamulców",
+     ["Komputerowa i mechaniczna diagnoza stuków i luzów", "Tarcze, klocki, zaciski hamulcowe", "Geometria i serwis zawieszenia"],
+     ("Wymiana klocków hamulcowych", "Wymiana klocków"), "hamulce"),
+    ("diagnostyka-komory-silnika", "Komora silnika podczas diagnostyki samochodu przed zakupem",
+     "Sprawdzenie auta przed zakupem",
+     ["Komputerowa diagnostyka silnika i elektroniki", "Ocena zawieszenia i podwozia na podnośniku", "Pomiar grubości lakieru, wykrywanie szkód powypadkowych"],
+     ("Przegląd przed zakupem", None), "przed-zakupem"),
+]
+
+HOME_STEPS = [
+    ("Zgłoszenie", "Zadzwoń, napisz na WhatsApp lub Telegram albo wypełnij formularz."),
+    ("Diagnoza", "Sprawdzamy auto i szukamy prawdziwej przyczyny usterki."),
+    ("Wycena i akceptacja", "Dzwonimy, wyjaśniamy problem i podajemy koszt. Bez Twojej zgody nic nie robimy."),
+    ("Naprawa i odbiór", "Naprawiamy, pokazujemy wymienione części i oddajemy sprawne auto."),
+]
+
+HOME_GALLERY = [
+    ("wymiana-lancucha-rozrzadu", "Wymiana łańcucha rozrządu – głowica silnika z wałkami rozrządu"),
+    ("nowe-klocki-i-tarcza-hamulcowa", "Nowe klocki i tarcza hamulcowa zamontowane w zacisku"),
+    ("silnik-alfa-romeo-v6", "Silnik Alfa Romeo V6 podczas serwisu w warsztacie we Wrocławiu"),
+    ("naprawa-pokolizyjna-blotnik", "Drobna naprawa pokolizyjna – błotnik przygotowany do lakierowania"),
+]
+
+
+def steps(items, ctx=None):
+    return "\n".join(f"      <li><h3>{_c(ctx, h)}</h3><p>{_(p)}</p></li>" for h, p in items)
+
+
 def home(r):
+    cards = []
+    for im, alt, title, items, (price, label), anchor in HOME_CARDS:
+        lis = "\n".join(f"            <li>{_(i)}</li>" for i in items)
+        cards.append(f'''      <article class="card">
+        {img(r, im, _(alt), "card__img", "(max-width: 760px) 100vw, 33vw")}
+        <div class="card__body">
+          <h3>{_(title)}</h3>
+          <ul>
+{lis}
+          </ul>
+          {price_line(r, price, label=label)}
+          <a class="btn btn--outline" href="{L(r, "uslugi")}#{anchor}">{_("Szczegóły")}</a>
+        </div>
+      </article>''')
+    figs = "\n".join(f'      <figure>{img(r, n, _(a), sizes="(max-width: 760px) 50vw, 25vw")}</figure>' for n, a in HOME_GALLERY)
     return f'''<section class="hero">
   {img(r, "samochod-na-podnosniku-wroclaw", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <h1>Serwis z Sercem<span class="h1-sub">Warsztat samochodowy we Wrocławiu, któremu zaufasz</span></h1>
-    <p>Naprawiamy auta z głową, traktujemy ludzi z sercem. Zanim zaczniemy pracę, dzwonimy i ustalamy z Tobą koszt. Bez niespodzianek na fakturze.</p>
+    <h1>Serwis z Sercem<span class="h1-sub">{_("Warsztat samochodowy we Wrocławiu, któremu zaufasz")}</span></h1>
+    <p>{_("Naprawiamy auta z głową, traktujemy ludzi z sercem. Zanim zaczniemy pracę, dzwonimy i ustalamy z Tobą koszt. Bez niespodzianek na fakturze.")}</p>
     {btns(r)}
     <ul class="hero-badges">
-      <li>Wycena przed naprawą</li>
-      <li>Certyfikowane części</li>
+      <li>{_("Wycena przed naprawą")}</li>
+      <li>{_("Certyfikowane części")}</li>
       <li>Fabryczna 10, Wrocław</li>
     </ul>
   </div>
@@ -362,64 +545,23 @@ def home(r):
 <section class="section" aria-labelledby="uslugi-h">
   <div class="container">
     <div class="center">
-      <h2 id="uslugi-h">Nasze usługi</h2>
-      <p class="lead">Szanujemy Twój czas i Twoje pieniądze. Koszt naprawy zależy od marki, stanu auta i złożoności pracy. Zanim cokolwiek zrobimy, nasz doradca przedstawi Ci wycenę.</p>
+      <h2 id="uslugi-h">{_("Nasze usługi")}</h2>
+      <p class="lead">{_("Szanujemy Twój czas i Twoje pieniądze. Koszt naprawy zależy od marki, stanu auta i złożoności pracy. Zanim cokolwiek zrobimy, nasz doradca przedstawi Ci wycenę.")}</p>
     </div>
     <div class="grid grid--3" style="margin-top:2.5rem">
-      <article class="card">
-        {img(r, "wymiana-filtra-kabinowego", "Wymiana filtrów podczas serwisu okresowego – stary i nowy filtr w warsztacie Serwis z Sercem", "card__img", "(max-width: 760px) 100vw, 33vw")}
-        <div class="card__body">
-          <h3>Serwis okresowy, przegląd i oleje</h3>
-          <ul>
-            <li>Wymiana oleju i filtrów</li>
-            <li>Wymiana i kontrola płynów eksploatacyjnych</li>
-            <li>Pełna kontrola stanu technicznego</li>
-          </ul>
-          {price_line(r, "Wymiana oleju i filtra")}
-          <a class="btn btn--outline" href="{r}uslugi/#serwis-okresowy">Szczegóły</a>
-        </div>
-      </article>
-      <article class="card">
-        {img(r, "regeneracja-zacisku-hamulcowego", "Wyregenerowany czerwony zacisk hamulcowy z nową tarczą – naprawa hamulców Wrocław", "card__img", "(max-width: 760px) 100vw, 33vw")}
-        <div class="card__body">
-          <h3>Diagnostyka i naprawa zawieszenia oraz hamulców</h3>
-          <ul>
-            <li>Komputerowa i mechaniczna diagnoza stuków i luzów</li>
-            <li>Tarcze, klocki, zaciski hamulcowe</li>
-            <li>Geometria i serwis zawieszenia</li>
-          </ul>
-          {price_line(r, "Wymiana klocków hamulcowych", label="Wymiana klocków")}
-          <a class="btn btn--outline" href="{r}uslugi/#hamulce">Szczegóły</a>
-        </div>
-      </article>
-      <article class="card">
-        {img(r, "diagnostyka-komory-silnika", "Komora silnika podczas diagnostyki samochodu przed zakupem", "card__img", "(max-width: 760px) 100vw, 33vw")}
-        <div class="card__body">
-          <h3>Sprawdzenie auta przed zakupem</h3>
-          <ul>
-            <li>Komputerowa diagnostyka silnika i elektroniki</li>
-            <li>Ocena zawieszenia i podwozia na podnośniku</li>
-            <li>Pomiar grubości lakieru, wykrywanie szkód powypadkowych</li>
-          </ul>
-          {price_line(r, "Przegląd przed zakupem")}
-          <a class="btn btn--outline" href="{r}uslugi/#przed-zakupem">Szczegóły</a>
-        </div>
-      </article>
+{"".join(cards)}
     </div>
-    <p class="center" style="margin-top:2.5rem"><a class="btn btn--red" href="{r}uslugi/">Zobacz wszystkie usługi</a></p>
+    <p class="center" style="margin-top:2.5rem"><a class="btn btn--red" href="{L(r, "uslugi")}">{_("Zobacz wszystkie usługi")}</a></p>
   </div>
 </section>
 
 <section class="section" aria-labelledby="jak-h">
   <div class="container">
     <div class="center">
-      <h2 id="jak-h">Wiesz, co się dzieje z Twoim autem<span class="h2-sub">Od diagnozy do odbioru</span></h2>
+      <h2 id="jak-h">{_("Wiesz, co się dzieje z Twoim autem")}<span class="h2-sub">{_("Od diagnozy do odbioru")}</span></h2>
     </div>
     <ol class="steps">
-      <li><h3>Zgłoszenie</h3><p>Zadzwoń, napisz na WhatsApp lub Telegram albo wypełnij formularz.</p></li>
-      <li><h3>Diagnoza</h3><p>Sprawdzamy auto i szukamy prawdziwej przyczyny usterki.</p></li>
-      <li><h3>Wycena i akceptacja</h3><p>Dzwonimy, wyjaśniamy problem i podajemy koszt. Bez Twojej zgody nic nie robimy.</p></li>
-      <li><h3>Naprawa i odbiór</h3><p>Naprawiamy, pokazujemy wymienione części i oddajemy sprawne auto.</p></li>
+{steps(HOME_STEPS)}
     </ol>
   </div>
 </section>
@@ -427,15 +569,12 @@ def home(r):
 <section class="section section--soft" aria-labelledby="realizacje-h">
   <div class="container">
     <div class="center">
-      <h2 id="realizacje-h">Zobacz, jak pracujemy</h2>
+      <h2 id="realizacje-h">{_("Zobacz, jak pracujemy")}</h2>
     </div>
     <div class="gallery gallery--4" style="margin-top:2rem">
-      <figure>{img(r, "wymiana-lancucha-rozrzadu", "Wymiana łańcucha rozrządu – głowica silnika z wałkami rozrządu", sizes="(max-width: 760px) 50vw, 25vw")}</figure>
-      <figure>{img(r, "nowe-klocki-i-tarcza-hamulcowa", "Nowe klocki i tarcza hamulcowa zamontowane w zacisku", sizes="(max-width: 760px) 50vw, 25vw")}</figure>
-      <figure>{img(r, "silnik-alfa-romeo-v6", "Silnik Alfa Romeo V6 podczas serwisu w warsztacie we Wrocławiu", sizes="(max-width: 760px) 50vw, 25vw")}</figure>
-      <figure>{img(r, "naprawa-pokolizyjna-blotnik", "Drobna naprawa pokolizyjna – błotnik przygotowany do lakierowania", sizes="(max-width: 760px) 50vw, 25vw")}</figure>
+{figs}
     </div>
-    <p class="center" style="margin-top:2rem"><a class="btn btn--outline" href="{r}o-nas/#galeria">Cała galeria</a></p>
+    <p class="center" style="margin-top:2rem"><a class="btn btn--outline" href="{L(r, "o-nas")}#galeria">{_("Cała galeria")}</a></p>
   </div>
 </section>
 
@@ -444,9 +583,9 @@ def home(r):
 
 <section class="section" aria-labelledby="faq-h">
   <div class="container">
-    <div class="center"><h2 id="faq-h">Najczęstsze pytania</h2></div>
+    <div class="center"><h2 id="faq-h">{_("Najczęstsze pytania")}</h2></div>
     <div class="faq">
-      {"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in FAQ)}
+      {"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq())}
     </div>
   </div>
 </section>
@@ -456,7 +595,8 @@ def home(r):
 
 
 def reviews_section(r):
-    """Blok "Opinie klientów". Pokazuje się tylko, gdy lista REVIEWS nie jest pusta."""
+    """Blok "Opinie klientów". Pokazuje się tylko, gdy lista REVIEWS nie jest pusta.
+    Treść opinii zostaje w oryginale (po polsku) we wszystkich wersjach językowych."""
     if not REVIEWS:
         return ""
     from html import escape
@@ -464,20 +604,21 @@ def reviews_section(r):
     def card(name, stars, text):
         stars = max(1, min(5, int(stars)))
         return f'''<figure class="review">
-        <div class="review__stars" aria-label="Ocena: {stars} na 5">{"★" * stars}<span>{"★" * (5 - stars)}</span></div>
-        <blockquote><p>{escape(text)}</p></blockquote>
-        <figcaption><strong>{escape(name)}</strong> · Opinia z Google</figcaption>
+        <div class="review__stars" aria-label="{_("Ocena: {n} na 5").format(n=stars)}">{"★" * stars}<span>{"★" * (5 - stars)}</span></div>
+        <blockquote lang="pl"><p>{escape(text)}</p></blockquote>
+        <figcaption><strong>{escape(name)}</strong> · {_("Opinia z Google")}</figcaption>
       </figure>'''
 
     cards = "".join(card(*x) for x in REVIEWS[:REVIEWS_VISIBLE])
     avg = sum(int(x[1]) for x in REVIEWS) / len(REVIEWS)
-    avg_txt = f"{avg:.1f}".replace(".", ",")
-    btns_html = f'<p class="center" style="margin-top:2rem"><a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">Zobacz wszystkie opinie w Google</a></p>' if GOOGLE_PROFILE else ""
+    avg_txt = f"{avg:.1f}".replace(".", ",") if LANG != "en" else f"{avg:.1f}"
+    note = f'\n      <p class="reviews-note">{_("Opinie pokazujemy w oryginale, tak jak napisali je klienci.")}</p>' if LANG != "pl" else ""
+    btns_html = f'<p class="center" style="margin-top:2rem"><a class="btn btn--red" href="{GOOGLE_PROFILE}" target="_blank" rel="noopener">{_("Zobacz wszystkie opinie w Google")}</a></p>' if GOOGLE_PROFILE else ""
     return f'''<section class="section" aria-labelledby="opinie-h">
   <div class="container">
     <div class="center">
-      <h2 id="opinie-h">Opinie klientów</h2>
-      <p class="rating"><span class="review__stars" aria-hidden="true">★★★★★</span> <strong>{avg_txt}</strong> / 5 · średnia ocena w Google</p>
+      <h2 id="opinie-h">{_("Opinie klientów")}</h2>
+      <p class="rating"><span class="review__stars" aria-hidden="true">★★★★★</span> <strong>{avg_txt}</strong> / 5 · {_("średnia ocena w Google")}</p>{note}
     </div>
     <div class="reviews" id="opinie-lista" style="--visible:{REVIEWS_VISIBLE}">
       {cards}
@@ -489,17 +630,24 @@ def reviews_section(r):
 
 FAQ = [
     ("Czy przed naprawą poznam jej koszt?", "Tak. Po diagnozie dzwonimy do Ciebie, wyjaśniamy, co trzeba zrobić, i podajemy koszt. Pracę zaczynamy dopiero po Twojej akceptacji."),
-    ("Jak umówić wizytę w warsztacie?", f"Najszybciej telefonicznie pod numerem {PHONE}, przez WhatsApp lub Telegram. Możesz też wypełnić formularz na stronie."),
+    ("Jak umówić wizytę w warsztacie?", "Najszybciej telefonicznie pod numerem {phone}, przez WhatsApp lub Telegram. Możesz też wypełnić formularz na stronie."),
     ("Czy mogę zobaczyć wymienione części?", "Oczywiście. Po wymianie pokazujemy stare części, żebyś wiedział, co i dlaczego zostało wymienione."),
     ("Czy sprawdzacie samochody przed zakupem?", "Tak. Robimy komputerową diagnostykę silnika i elektroniki, sprawdzamy zawieszenie i podwozie na podnośniku oraz mierzymy grubość lakieru."),
     ("Czy pracujecie w soboty?", "Od poniedziałku do piątku pracujemy w godzinach 8:00–17:00. Wizytę w sobotę można umówić po wcześniejszym uzgodnieniu."),
-    ("Gdzie znajduje się warsztat?", f"Warsztat Serwis z Sercem znajduje się przy ul. {STREET}, {POSTAL} {CITY}."),
+    ("Gdzie znajduje się warsztat?", "Warsztat Serwis z Sercem znajduje się przy ul. {street}, {postal} {city}."),
 ]
 
-FAQ_SCHEMA = [{
-    "@type": "FAQPage",
-    "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ],
-}]
+
+def faq():
+    return [(_(q), _(a).format(phone=PHONE, street=STREET, postal=POSTAL, city=CITY)) for q, a in FAQ]
+
+
+def faq_schema():
+    return [{
+        "@type": "FAQPage",
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq()],
+    }]
+
 
 # ---------------------------------------------------------------- USŁUGI
 SERVICES = [
@@ -570,11 +718,11 @@ SERVICE_PRICE = {
 
 def price_txt(value, od):
     v = f"{value:,}".replace(",", "\u00a0")
-    return ("od " if od else "") + v + "\u00a0zł"
+    return (_("od") + " " if od else "") + v + "\u00a0" + _("zł")
 
 
 def price_of(name):
-    for _, items in PRICES:
+    for _g, items in PRICES:
         for n, v, od in items:
             if n == name:
                 return price_txt(v, od)
@@ -582,57 +730,57 @@ def price_of(name):
 
 
 def price_line(r, name, here=False, label=None):
-    href = "#cennik" if here else f"{r}uslugi/#cennik"
-    return f'<p class="price-line">{label or name}: <strong>{price_of(name)}</strong> <a href="{href}">Cennik</a></p>'
+    href = "#cennik" if here else f"{L(r, 'uslugi')}#cennik"
+    return f'<p class="price-line">{_(label or name)}: <strong>{price_of(name)}</strong> <a href="{href}">{_("Cennik")}</a></p>'
 
 
 def cennik_section(r):
     cols = []
     for group, items in PRICES:
-        rows = "".join(f'<li><span>{n}</span><strong>{price_txt(v, od)}</strong></li>' for n, v, od in items)
-        cols.append(f'<div class="price-card"><h3>{group}</h3><ul>{rows}</ul></div>')
+        rows = "".join(f'<li><span>{_(n)}</span><strong>{price_txt(v, od)}</strong></li>' for n, v, od in items)
+        cols.append(f'<div class="price-card"><h3>{_(group)}</h3><ul>{rows}</ul></div>')
     return f'''<section class="section" id="cennik" aria-labelledby="cennik-h">
   <div class="container">
     <div class="center">
-      <h2 id="cennik-h">Cennik</h2>
-      <p class="lead">{PRICE_NOTE}</p>
+      <h2 id="cennik-h">{_("Cennik")}</h2>
+      <p class="lead">{_(PRICE_NOTE)}</p>
     </div>
     <div class="price-grid">{"".join(cols)}</div>
-    <p class="center" style="margin-top:2rem"><a class="btn btn--red" href="#rezerwacja">Zapytaj o wycenę</a></p>
+    <p class="center" style="margin-top:2rem"><a class="btn btn--red" href="#rezerwacja">{_("Zapytaj o wycenę")}</a></p>
   </div>
 </section>'''
 
 
 def uslugi(r):
-    chips = "".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, *_ in SERVICES)
+    chips = "".join(f'<li><a href="#{k}">{_(t)}</a></li>' for k, t, *_x in SERVICES)
     blocks = []
     for k, t, d, items, im, alt in SERVICES:
-        lis = "".join(f"<li>{i}</li>" for i in items)
+        lis = "".join(f"<li>{_(i)}</li>" for i in items)
         blocks.append(f'''<article class="service" id="{k}">
-      {img(r, im, alt, sizes="(max-width: 760px) 100vw, 45vw")}
+      {img(r, im, _(alt), sizes="(max-width: 760px) 100vw, 45vw")}
       <div class="service__body">
-        <h2>{t}</h2>
-        <p>{d}</p>
+        <h2>{_(t)}</h2>
+        <p>{_(d)}</p>
         <ul class="checklist">{lis}</ul>
         {price_line(r, SERVICE_PRICE[k], here=True) if k in SERVICE_PRICE else ""}
-        <a class="btn btn--red" href="#rezerwacja">Umów wizytę</a>
+        <a class="btn btn--red" href="#rezerwacja">{_("Umów wizytę")}</a>
       </div>
     </article>''')
     return f'''<section class="hero hero--small">
   {img(r, "nowy-zacisk-hamulcowy", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <h1>Usługi warsztatu samochodowego we Wrocławiu</h1>
-    <p>Zawsze wiesz, co się dzieje z Twoim autem, od pierwszej diagnozy do odbioru. Wycenę podajemy przed rozpoczęciem pracy.</p>
+    <h1>{_("Usługi warsztatu samochodowego we Wrocławiu")}</h1>
+    <p>{_("Zawsze wiesz, co się dzieje z Twoim autem, od pierwszej diagnozy do odbioru. Wycenę podajemy przed rozpoczęciem pracy.")}</p>
     {btns(r)}
     <ul class="chips">{chips}</ul>
   </div>
 </section>
 
-<section class="section section--soft" aria-label="Lista usług">
+<section class="section section--soft" aria-label="{_("Lista usług")}">
   <div class="container">
     <div class="center" style="margin-bottom:2.5rem">
-      <h2>Wszystko, czego potrzebuje Twoje auto</h2>
-      <p class="lead">Koszt naprawy zależy od marki, stanu auta i zakresu pracy. Przed każdą naprawą dzwonimy i ustalamy cenę.</p>
+      <h2>{_("Wszystko, czego potrzebuje Twoje auto")}</h2>
+      <p class="lead">{_("Koszt naprawy zależy od marki, stanu auta i zakresu pracy. Przed każdą naprawą dzwonimy i ustalamy cenę.")}</p>
     </div>
     {"".join(blocks)}
   </div>
@@ -643,34 +791,63 @@ def uslugi(r):
 {location_section(r)}'''
 
 
-USLUGI_SCHEMA = [{
-    "@type": "OfferCatalog",
-    "name": "Usługi warsztatu Serwis z Sercem",
-    "itemListElement": [
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": t, "description": d, "provider": {"@id": SITE + "/#warsztat"}, "areaServed": "Wrocław"}}
-        for k, t, d, *_ in SERVICES
-    ],
-}, {
-    "@type": "OfferCatalog",
-    "name": "Cennik warsztatu Serwis z Sercem",
-    "itemListElement": [
-        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "provider": {"@id": SITE + "/#warsztat"}},
-         "priceSpecification": {"@type": "PriceSpecification", "priceCurrency": "PLN", ("minPrice" if od else "price"): v}}
-        for _, items in PRICES for n, v, od in items
-    ],
-}]
+def uslugi_schema():
+    return [{
+        "@type": "OfferCatalog",
+        "name": _("Usługi warsztatu Serwis z Sercem"),
+        "itemListElement": [
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": _(t), "description": _(d), "provider": {"@id": SITE + "/#warsztat"}, "areaServed": "Wrocław"}}
+            for k, t, d, *_x in SERVICES
+        ],
+    }, {
+        "@type": "OfferCatalog",
+        "name": _("Cennik warsztatu Serwis z Sercem"),
+        "itemListElement": [
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": _(n), "provider": {"@id": SITE + "/#warsztat"}},
+             "priceSpecification": {"@type": "PriceSpecification", "priceCurrency": "PLN", ("minPrice" if od else "price"): v}}
+            for _g, items in PRICES for n, v, od in items
+        ],
+    }]
 
 
 # ---------------------------------------------------------------- DLA FIRM
+FIRM_FEATURES = [
+    ("doc", "Faktura VAT na firmę", "Rozliczenie na firmę i przejrzysta specyfikacja wykonanych prac oraz części."),
+    ("eye", "Akceptacja kosztów", "Przed każdą naprawą dzwonimy i ustalamy koszt. Bez zgody nic nie robimy."),
+    ("calendar", "Planowanie przeglądów", "Pomagamy zaplanować serwis okresowy całej floty, żeby auta nie wypadały z pracy."),
+    ("user", "Jeden kontakt", "Kontaktujesz się z jedną osobą, która zna Wasze auta i ich historię."),
+    ("wrench", "Kompleksowa obsługa", "Od wymiany oleju, przez hamulce i zawieszenie, po mechanikę silnikową."),
+    ("shield", "Indywidualne warunki", "Warunki współpracy dopasowujemy do wielkości floty i potrzeb firmy."),
+]
+
+FIRM_SCOPE = [
+    "Serwis okresowy i wymiana oleju według zaleceń producenta",
+    "Diagnostyka komputerowa i mechaniczna",
+    "Naprawa hamulców i zawieszenia",
+    "Mechanika silnikowa, rozrząd",
+    "Drobne naprawy pokolizyjne",
+    "Diagnostyka aut przed zakupem do floty",
+]
+
+FIRM_STEPS = [
+    ("Kontakt", "Napisz lub zadzwoń i powiedz, ile macie aut i czego potrzebujecie."),
+    ("Propozycja", "Przygotujemy warunki współpracy dopasowane do Waszej firmy."),
+    ("Pierwsze auto", "Przyjmujemy pierwszy samochód, żebyście mogli sprawdzić, jak pracujemy."),
+    ("Stała obsługa", "Dbamy o Wasze auta na bieżąco, a Wy skupiacie się na biznesie."),
+]
+
+
 def dla_firm(r):
+    feats = "\n".join(f'      <div class="feature"><span class="feature__icon">{ICONS[i]}</span><h3>{_(h)}</h3><p>{_(p)}</p></div>' for i, h, p in FIRM_FEATURES)
+    scope = "\n".join(f"        <li>{_(s)}</li>" for s in FIRM_SCOPE)
     return f'''<section class="hero hero--small">
   {img(r, "serwis-klimatyzacji-wroclaw", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <h1>Serwis samochodów firmowych i flot we Wrocławiu</h1>
-    <p>Współpracujemy z firmami. Zajmiemy się Waszymi autami tak, żeby jak najmniej czasu stały w warsztacie, a Ty zawsze wiedział, ile to kosztuje.</p>
+    <h1>{_("Serwis samochodów firmowych i flot we Wrocławiu")}</h1>
+    <p>{_("Współpracujemy z firmami. Zajmiemy się Waszymi autami tak, żeby jak najmniej czasu stały w warsztacie, a Ty zawsze wiedział, ile to kosztuje.")}</p>
     <div class="btn-row">
-      <a class="btn btn--red" href="#rezerwacja">Zapytaj o współpracę</a>
-      <a class="btn btn--ghost" href="tel:{PHONE_RAW}">{ICONS["phone"]} Zadzwoń</a>
+      <a class="btn btn--red" href="#rezerwacja">{_("Zapytaj o współpracę")}</a>
+      <a class="btn btn--ghost" href="tel:{PHONE_RAW}">{ICONS["phone"]} {_("Zadzwoń")}</a>
       <a class="btn btn--ghost" href="{WA}" target="_blank" rel="noopener">{ICONS["whatsapp"]} WhatsApp</a>
     </div>
   </div>
@@ -679,46 +856,33 @@ def dla_firm(r):
 <section class="section" aria-labelledby="korzysci-h">
   <div class="container">
     <div class="center">
-      <h2 id="korzysci-h">Co zyskuje Twoja firma</h2>
-      <p class="lead">Masz pytania odnośnie współpracy? Skontaktuj się z nami, wszystko wyjaśnimy i zaproponujemy najlepsze warunki.</p>
+      <h2 id="korzysci-h">{_("Co zyskuje Twoja firma")}</h2>
+      <p class="lead">{_("Masz pytania odnośnie współpracy? Skontaktuj się z nami, wszystko wyjaśnimy i zaproponujemy najlepsze warunki.")}</p>
     </div>
     <div class="grid grid--3" style="margin-top:2.5rem">
-      <div class="feature"><span class="feature__icon">{ICONS["doc"]}</span><h3>Faktura VAT na firmę</h3><p>Rozliczenie na firmę i przejrzysta specyfikacja wykonanych prac oraz części.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["eye"]}</span><h3>Akceptacja kosztów</h3><p>Przed każdą naprawą dzwonimy i ustalamy koszt. Bez zgody nic nie robimy.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["calendar"]}</span><h3>Planowanie przeglądów</h3><p>Pomagamy zaplanować serwis okresowy całej floty, żeby auta nie wypadały z pracy.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["user"]}</span><h3>Jeden kontakt</h3><p>Kontaktujesz się z jedną osobą, która zna Wasze auta i ich historię.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["wrench"]}</span><h3>Kompleksowa obsługa</h3><p>Od wymiany oleju, przez hamulce i zawieszenie, po mechanikę silnikową.</p></div>
-      <div class="feature"><span class="feature__icon">{ICONS["shield"]}</span><h3>Indywidualne warunki</h3><p>Warunki współpracy dopasowujemy do wielkości floty i potrzeb firmy.</p></div>
+{feats}
     </div>
   </div>
 </section>
 
 <section class="section section--soft" aria-labelledby="zakres-h">
   <div class="container grid grid--2">
-    {img(r, "honda-civic-naprawa-zawieszenia", "Samochód na stanowisku warsztatowym podczas naprawy – serwis floty firmowej", "photo")}
+    {img(r, "honda-civic-naprawa-zawieszenia", _("Samochód na stanowisku warsztatowym podczas naprawy – serwis floty firmowej"), "photo")}
     <div>
-      <h2 id="zakres-h">Czym zajmiemy się w Waszych autach</h2>
+      <h2 id="zakres-h">{_("Czym zajmiemy się w Waszych autach")}</h2>
       <ul class="checklist">
-        <li>Serwis okresowy i wymiana oleju według zaleceń producenta</li>
-        <li>Diagnostyka komputerowa i mechaniczna</li>
-        <li>Naprawa hamulców i zawieszenia</li>
-        <li>Mechanika silnikowa, rozrząd</li>
-        <li>Drobne naprawy pokolizyjne</li>
-        <li>Diagnostyka aut przed zakupem do floty</li>
+{scope}
       </ul>
-      <a class="btn btn--red" href="{r}uslugi/">Zobacz wszystkie usługi</a>
+      <a class="btn btn--red" href="{L(r, "uslugi")}">{_("Zobacz wszystkie usługi")}</a>
     </div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="wspolpraca-h">
   <div class="container">
-    <div class="center"><h2 id="wspolpraca-h">Współpraca krok po kroku</h2></div>
+    <div class="center"><h2 id="wspolpraca-h">{_("Współpraca krok po kroku")}</h2></div>
     <ol class="steps">
-      <li><h3>Kontakt</h3><p>Napisz lub zadzwoń i powiedz, ile macie aut i czego potrzebujecie.</p></li>
-      <li><h3>Propozycja</h3><p>Przygotujemy warunki współpracy dopasowane do Waszej firmy.</p></li>
-      <li><h3>Pierwsze auto</h3><p>Przyjmujemy pierwszy samochód, żebyście mogli sprawdzić, jak pracujemy.</p></li>
-      <li><h3>Stała obsługa</h3><p>Dbamy o Wasze auta na bieżąco, a Wy skupiacie się na biznesie.</p></li>
+{steps(FIRM_STEPS, "krok")}
     </ol>
   </div>
 </section>
@@ -755,14 +919,16 @@ GALLERY = [
     ("naprawa-pokolizyjna-blotnik", "Błotnik przygotowany do lakierowania"),
 ]
 
+LEGAL = "Serwis Z Sercem Sp. z o.o., ul. Św. Mikołaja 8 lok. 11/208, 50-125 Wrocław<br>NIP 8971974631 · KRS 0001249107 · REGON 545051886"
+
 
 def o_nas(r):
-    figs = "".join(f'<figure>{img(r, n, a, sizes="(max-width: 760px) 50vw, 25vw")}</figure>' for n, a in GALLERY)
+    figs = "".join(f'<figure>{img(r, n, _(a), sizes="(max-width: 760px) 50vw, 25vw")}</figure>' for n, a in GALLERY)
     return f'''<section class="hero hero--small">
   {img(r, "remont-bloku-silnika", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <h1>O nas<span class="h1-sub">Profesjonaliści, którzy znają się na swojej pracy</span></h1>
-    <p>Doświadczenie i wiedza to podstawa. Nie szukamy szybkich rozwiązań. Szukamy prawdziwej przyczyny usterki.</p>
+    <h1>{_("O nas")}<span class="h1-sub">{_("Profesjonaliści, którzy znają się na swojej pracy")}</span></h1>
+    <p>{_("Doświadczenie i wiedza to podstawa. Nie szukamy szybkich rozwiązań. Szukamy prawdziwej przyczyny usterki.")}</p>
     {btns(r)}
   </div>
 </section>
@@ -770,31 +936,31 @@ def o_nas(r):
 <section class="section" aria-labelledby="kim-h">
   <div class="container grid grid--2">
     <div>
-      <h2 id="kim-h">Naprawiamy tam, gdzie inni się poddali</h2>
-      <p>Często trafiają do nas auta po kilku nieudanych naprawach w innych warsztatach. Dlatego zawsze zaczynamy od dokładnej diagnozy i szukamy źródła problemu, a nie tylko jego objawów.</p>
-      <p>Kiedy części są niedostępne, korzystamy z druku 3D: odtwarzamy brakujące elementy lub projektujemy własne.</p>
-      <p>Każda naprawa to inny przypadek. Zaufaj naszej pracy.</p>
+      <h2 id="kim-h">{_("Naprawiamy tam, gdzie inni się poddali")}</h2>
+      <p>{_("Często trafiają do nas auta po kilku nieudanych naprawach w innych warsztatach. Dlatego zawsze zaczynamy od dokładnej diagnozy i szukamy źródła problemu, a nie tylko jego objawów.")}</p>
+      <p>{_("Kiedy części są niedostępne, korzystamy z druku 3D: odtwarzamy brakujące elementy lub projektujemy własne.")}</p>
+      <p>{_("Każda naprawa to inny przypadek. Zaufaj naszej pracy.")}</p>
       <ul class="checklist">
-        <li>Certyfikowane części w rozsądnych cenach</li>
-        <li>Żadnych zbędnych usług</li>
-        <li>Zawsze mówimy, co zagraża bezpieczeństwu na drodze</li>
+        <li>{_("Certyfikowane części w rozsądnych cenach")}</li>
+        <li>{_("Żadnych zbędnych usług")}</li>
+        <li>{_("Zawsze mówimy, co zagraża bezpieczeństwu na drodze")}</li>
       </ul>
     </div>
-    {img(r, "silnik-alfa-romeo-v6", "Mechanik Serwis z Sercem podczas serwisu silnika Alfa Romeo V6", "photo photo--tall")}
+    {img(r, "silnik-alfa-romeo-v6", _("Mechanik Serwis z Sercem podczas serwisu silnika Alfa Romeo V6"), "photo photo--tall")}
   </div>
 </section>
 
 <section class="section section--soft" id="galeria" aria-labelledby="galeria-h">
   <div class="container">
-    <div class="center"><h2 id="galeria-h">Zaufaj naszej pracy</h2><p class="lead">Kilka napraw, które wykonaliśmy w naszym warsztacie we Wrocławiu.</p></div>
+    <div class="center"><h2 id="galeria-h">{_("Zaufaj naszej pracy")}</h2><p class="lead">{_("Kilka napraw, które wykonaliśmy w naszym warsztacie we Wrocławiu.")}</p></div>
     <div class="gallery" style="margin-top:2rem">{figs}</div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="dane-h">
   <div class="container">
-    <h2 id="dane-h">Dane firmy</h2>
-    <p class="legal">Serwis Z Sercem Sp. z o.o., ul. Św. Mikołaja 8 lok. 11/208, 50-125 Wrocław<br>NIP 8971974631 · KRS 0001249107 · REGON 545051886</p>
+    <h2 id="dane-h">{_("Dane firmy")}</h2>
+    <p class="legal">{LEGAL}</p>
   </div>
 </section>
 
@@ -806,8 +972,8 @@ def kontakt(r):
     return f'''<section class="hero hero--small">
   {img(r, "bmw-po-naprawie", "", "hero__bg", "100vw", lazy=False)}
   <div class="container">
-    <h1>Kontakt<span class="h1-sub">Warsztat samochodowy Serwis z Sercem, Wrocław</span></h1>
-    <p>Jesteśmy zawsze otwarci na kontakt. Zadzwoń, napisz albo przyjedź. Łatwo nas znaleźć.</p>
+    <h1>{_("Kontakt")}<span class="h1-sub">{_("Warsztat samochodowy Serwis z Sercem, Wrocław")}</span></h1>
+    <p>{_("Jesteśmy zawsze otwarci na kontakt. Zadzwoń, napisz albo przyjedź. Łatwo nas znaleźć.")}</p>
     {btns(r)}
   </div>
 </section>
@@ -817,8 +983,8 @@ def kontakt(r):
 
 <section class="section" aria-labelledby="dane-h">
   <div class="container">
-    <h2 id="dane-h">Dane firmy</h2>
-    <p class="legal">Serwis Z Sercem Sp. z o.o., ul. Św. Mikołaja 8 lok. 11/208, 50-125 Wrocław<br>NIP 8971974631 · KRS 0001249107 · REGON 545051886</p>
+    <h2 id="dane-h">{_("Dane firmy")}</h2>
+    <p class="legal">{LEGAL}</p>
     <div class="btn-row" style="margin-top:1rem">
       <a class="btn btn--ghost" href="{FB}" target="_blank" rel="noopener">{ICONS["facebook"]} Facebook</a>
       <a class="btn btn--ghost" href="{IG}" target="_blank" rel="noopener">{ICONS["instagram"]} Instagram</a>
@@ -853,29 +1019,67 @@ def redirect(old, new):
     print("przekierowanie", old, "->", new)
 
 
+# Tytuły i opisy stron (po polsku; tłumaczenia w _tools/tlumaczenia)
+PAGES = [
+    ("index", "Warsztat samochodowy Wrocław – mechanik | Serwis z Sercem",
+     "Serwis z Sercem – warsztat samochodowy we Wrocławiu (Fabryczna 10). Serwis okresowy, wymiana oleju, hamulce, zawieszenie, diagnostyka przed zakupem. Wycena przed naprawą. ☎ 500 450 121",
+     home, faq_schema),
+    ("uslugi", "Usługi i ceny – warsztat samochodowy Wrocław | Serwis z Sercem",
+     "Mechanika silnikowa, hamulce, zawieszenie, serwis okresowy, diagnostyka przed zakupem, naprawy pokolizyjne i detailing we Wrocławiu. Certyfikowane części, uczciwe ceny.",
+     uslugi, uslugi_schema),
+    ("dla-firm", "Serwis aut firmowych i flot Wrocław | Serwis z Sercem",
+     "Obsługa samochodów firmowych i flot we Wrocławiu: serwis okresowy, naprawy, diagnostyka, faktura VAT i akceptacja kosztów przed naprawą. Zapytaj o warunki współpracy.",
+     dla_firm, None),
+    ("o-nas", "O nas – mechanik z doświadczeniem, Wrocław | Serwis z Sercem",
+     "Poznaj Serwis z Sercem: doświadczeni mechanicy z Wrocławia, którzy szukają prawdziwej przyczyny usterki. Zobacz galerię naszych napraw.",
+     o_nas, None),
+    ("kontakt", "Kontakt – warsztat samochodowy Wrocław, Fabryczna 10 | Serwis z Sercem",
+     "Serwis z Sercem, Fabryczna 10/B7, 53-609 Wrocław. Tel. +48 500 450 121, pn–pt 8:00–17:00. Umów wizytę telefonicznie, przez WhatsApp lub Telegram.",
+     kontakt, None),
+]
+PRIORITY = {"index": "1.0", "uslugi": "0.9", "dla-firm": "0.8", "kontakt": "0.7", "o-nas": "0.6"}
+LASTMOD = "2026-12-21"  # zmień przy większej zmianie treści
+
+
+def sitemap():
+    rows = []
+    for lang in LANGS:
+        for key, *_x in PAGES:
+            alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}/{path_of(l, key)}"/>' for l in LANGS)
+            alts += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/{path_of("pl", key)}"/>'
+            prio = PRIORITY[key] if lang == "pl" else f"{float(PRIORITY[key]) - 0.1:.1f}"
+            rows.append(f'  <url>\n    <loc>{SITE}/{path_of(lang, key)}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n    <priority>{prio}</priority>{alts}\n  </url>')
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+           + "\n".join(rows) + "\n</urlset>\n")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(xml)
+    print("zapisano sitemap.xml")
+
+
 if __name__ == "__main__":
-    page("index.html", "index",
-         "Warsztat samochodowy Wrocław – mechanik | Serwis z Sercem",
-         "Serwis z Sercem – warsztat samochodowy we Wrocławiu (Fabryczna 10). Serwis okresowy, wymiana oleju, hamulce, zawieszenie, diagnostyka przed zakupem. Wycena przed naprawą. ☎ 500 450 121",
-         home, schema=FAQ_SCHEMA)
-    page("uslugi/index.html", "uslugi",
-         "Usługi i ceny – warsztat samochodowy Wrocław | Serwis z Sercem",
-         "Mechanika silnikowa, hamulce, zawieszenie, serwis okresowy, diagnostyka przed zakupem, naprawy pokolizyjne i detailing we Wrocławiu. Certyfikowane części, uczciwe ceny.",
-         uslugi, schema=USLUGI_SCHEMA, crumbs=[("Usługi", "uslugi/")])
-    page("dla-firm/index.html", "dla-firm",
-         "Serwis aut firmowych i flot Wrocław | Serwis z Sercem",
-         "Obsługa samochodów firmowych i flot we Wrocławiu: serwis okresowy, naprawy, diagnostyka, faktura VAT i akceptacja kosztów przed naprawą. Zapytaj o warunki współpracy.",
-         dla_firm, crumbs=[("Dla Firm", "dla-firm/")])
-    page("o-nas/index.html", "o-nas",
-         "O nas – mechanik z doświadczeniem, Wrocław | Serwis z Sercem",
-         "Poznaj Serwis z Sercem: doświadczeni mechanicy z Wrocławia, którzy szukają prawdziwej przyczyny usterki. Zobacz galerię naszych napraw.",
-         o_nas, crumbs=[("O nas", "o-nas/")])
-    page("kontakt/index.html", "kontakt",
-         "Kontakt – warsztat samochodowy Wrocław, Fabryczna 10 | Serwis z Sercem",
-         "Serwis z Sercem, Fabryczna 10/B7, 53-609 Wrocław. Tel. +48 500 450 121, pn–pt 8:00–17:00. Umów wizytę telefonicznie, przez WhatsApp lub Telegram.",
-         kontakt, crumbs=[("Kontakt", "kontakt/")])
-    page("404.html", "", "Nie znaleziono strony | Serwis z Sercem",
-         "Strona nie istnieje. Przejdź na stronę główną warsztatu Serwis z Sercem we Wrocławiu.", not_found)
-    redirect("uslugi-warsztat-samochowy-wroclaw", "uslugi/")
-    redirect("o-nas-warsztat-samochodowy-wroclaw", "o-nas/")
-    redirect("kontakt-warsztat-samochodowy-wroclaw", "kontakt/")
+    load_translations()
+    for LANG in LANGS:
+        for key, title, desc, body, schema in PAGES:
+            page(key, _(title), _(desc), body, schema)
+    LANG = "pl"
+    page(None, "Nie znaleziono strony | Serwis z Sercem",
+         "Strona nie istnieje. Przejdź na stronę główną warsztatu Serwis z Sercem we Wrocławiu.", not_found, path="404.html")
+    if not PREVIEW:
+        sitemap()
+        redirect("uslugi-warsztat-samochowy-wroclaw", "uslugi/")
+        redirect("o-nas-warsztat-samochodowy-wroclaw", "o-nas/")
+        redirect("kontakt-warsztat-samochodowy-wroclaw", "kontakt/")
+    for lang in LANGS[1:]:
+        unused = [k for k in TR[lang] if k not in USED.get(lang, set())]
+        if unused:
+            print(f"\nUwaga ({lang}): nieużywane tłumaczenia: {len(unused)}", file=sys.stderr)
+            for s in unused:
+                print("  " + json.dumps(s, ensure_ascii=False), file=sys.stderr)
+    if MISSING:
+        for lang, items in MISSING.items():
+            uniq = list(dict.fromkeys(items))
+            print(f"\nBRAK TŁUMACZEŃ ({lang}): {len(uniq)}", file=sys.stderr)
+            for s in uniq:
+                print("  " + json.dumps(s, ensure_ascii=False), file=sys.stderr)
+        sys.exit(1)
