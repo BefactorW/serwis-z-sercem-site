@@ -210,7 +210,7 @@ def lang_switcher(r, key):
         if lang == LANG:
             continue
         _f, c, n, *_y = LANG_INFO[lang]
-        items.append(f'<li><a href="{r}{path_of(lang, key)}" hreflang="{lang}" lang="{lang}"><b>{c}</b> {n}</a></li>')
+        items.append(f'<li><a href="{r}{path_of(lang, key)}" hreflang="{lang}" lang="{lang}" aria-label="{n}">{c}</a></li>')
     return f'''<details class="lang">
       <summary aria-label="{_("Wybierz język")}: {name}">{code}{ICONS["chevron"]}</summary>
       <ul>{"".join(items)}</ul>
