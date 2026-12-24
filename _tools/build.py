@@ -717,7 +717,9 @@ SERVICE_PRICE = {
 
 
 def price_txt(value, od):
-    v = f"{value:,}".replace(",", "\u00a0")
+    v = f"{value:,}"  # po angielsku 1,000, w pozostałych językach 1 000
+    if LANG != "en":
+        v = v.replace(",", "\u00a0")
     return (_("od") + " " if od else "") + v + "\u00a0" + _("zł")
 
 
