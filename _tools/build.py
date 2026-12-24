@@ -1041,7 +1041,7 @@ PAGES = [
      kontakt, None),
 ]
 PRIORITY = {"index": "1.0", "uslugi": "0.9", "dla-firm": "0.8", "kontakt": "0.7", "o-nas": "0.6"}
-LASTMOD = "2026-12-21"  # zmień przy większej zmianie treści
+LASTMOD = "2026-12-24"  # zmień przy większej zmianie treści
 
 
 def sitemap():

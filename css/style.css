@@ -408,3 +408,21 @@ main > .section:not(.section--blue) .reviews-toggle { color: #fff; border-color:
 
 /* Zdjęcie z datą w rogu: dolny brzeg z datą chowa się pod krawędzią sekcji */
 .hero__bg--przytnij { height: 110%; }
+
+/* Bardzo wąskie telefony (poniżej 360 px). Zwykłe telefony bez zmian */
+@media (max-width: 359px) {
+  .grid--2 { grid-template-columns: minmax(0, 1fr); }
+  .price-line strong { margin-right: .4rem; }
+  .price-line a { margin-left: 0; }
+  .price-card { padding-inline: 1.1rem; }
+  .price-card li { gap: .5rem; }
+  .hours { font-size: .86em; }
+  .form .btn { padding-inline: .8rem; font-size: .92rem; }
+  .btn[href*="maps.app.goo.gl"] { padding-inline: .8rem; font-size: .88rem; }
+  .form input { padding-inline: .7rem; }
+  .form input::placeholder { font-size: .78em; }
+}
+@media (max-width: 339px) {
+  .hours { font-size: .8em; }
+  .price-card li { font-size: .92em; }
+}
