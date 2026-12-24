@@ -221,11 +221,13 @@ p { margin: 0 0 1em; }
 /* Przyciski w rzędzie: zawsze równej szerokości */
 .btn-row { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .8rem; }
 .btn-row .btn { width: 100%; white-space: nowrap; }
-.form .btn-row { display: grid; }
+/* Przyciski formularza: obok siebie, a gdy się nie mieszczą (tablet), jeden pod drugim */
+.form .btn-row { display: flex; flex-wrap: wrap; }
+.form .btn-row .btn { flex: 1 1 0; width: auto; }
 @media (max-width: 640px) {
   .btn-row { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .btn-row > .btn:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-  .form .btn-row { grid-template-columns: 1fr; }
+  .form .btn-row { display: grid; grid-template-columns: 1fr; }
 }
 .hero h1:has(.h1-sub) { font-size: clamp(2.5rem, 6vw, 3.8rem); }
 
