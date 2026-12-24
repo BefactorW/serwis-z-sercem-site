@@ -843,7 +843,7 @@ def dla_firm(r):
     feats = "\n".join(f'      <div class="feature"><span class="feature__icon">{ICONS[i]}</span><h3>{_(h)}</h3><p>{_(p)}</p></div>' for i, h, p in FIRM_FEATURES)
     scope = "\n".join(f"        <li>{_(s)}</li>" for s in FIRM_SCOPE)
     return f'''<section class="hero hero--small">
-  {img(r, "serwis-klimatyzacji-wroclaw", "", "hero__bg", "100vw", lazy=False)}
+  {img(r, "serwis-klimatyzacji-wroclaw", "", "hero__bg hero__bg--przytnij", "100vw", lazy=False)}
   <div class="container">
     <h1>{_("Serwis samochodów firmowych i flot we Wrocławiu")}</h1>
     <p>{_("Współpracujemy z firmami. Zajmiemy się Waszymi autami tak, żeby jak najmniej czasu stały w warsztacie, a Ty zawsze wiedział, ile to kosztuje.")}</p>

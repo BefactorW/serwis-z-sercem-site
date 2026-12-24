@@ -159,6 +159,7 @@ p { margin: 0 0 1em; }
 .hours td { padding: .25rem 0; }
 .hours td:last-child { text-align: right; font-weight: 600; }
 .contact-item > div { flex: 1; min-width: 0; }
+.hours tr { display: flex; justify-content: space-between; }
 .hours td:first-child { padding-right: .75rem; }
 .hours td:last-child { white-space: nowrap; }
 .map { border: 0; width: 100%; min-height: 360px; border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -172,6 +173,7 @@ p { margin: 0 0 1em; }
 .form .consent { display: flex; gap: .6rem; align-items: flex-start; font-size: .88rem; color: var(--muted); font-weight: 400; }
 .form .consent input { width: auto; margin-top: .3rem; }
 .form .note { font-size: .85rem; color: var(--muted); margin: 0; }
+.form .note a { white-space: nowrap; }
 @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }
 
 /* CTA pasek */
@@ -344,3 +346,65 @@ main > .section:not(.section--blue) .reviews-toggle { color: #fff; border-color:
   .lang li a { font-size: .85rem; padding: .5rem .55rem; }
 }
 .reviews-note { margin: .5rem 0 0; font-size: .9rem; color: #c5d0da; }
+
+/* Karta usługi: zdjęcie na całą wysokość karty (bez białych pasków) */
+@media (min-width: 761px) {
+  .service { position: relative; min-height: 320px; }
+  .service img, .service:nth-child(even) img { position: absolute; inset: 0; grid-area: 1 / 1 / 2 / 2; height: 100%; min-height: 0; max-height: none; }
+  .service__body { grid-area: 1 / 2; }
+  .service:nth-child(even) img { grid-area: 1 / 2 / 2 / 3; }
+  .service:nth-child(even) .service__body { grid-area: 1 / 1; }
+}
+
+/* Tablet: pełne rzędy, bez pojedynczej karty na końcu */
+@media (min-width: 625px) and (max-width: 959px) {
+  .grid--3 { grid-template-columns: 1fr 1fr; }
+  .grid--3 > .card:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  .grid--3 > .card:last-child:nth-child(odd) .card__img { height: 100%; aspect-ratio: auto; min-height: 0; }
+}
+@media (min-width: 600px) and (max-width: 991px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 660px) and (max-width: 979px) {
+  .price-grid { grid-template-columns: 1fr 1fr; }
+  .price-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .price-card:last-child:nth-child(odd) ul { columns: 2; column-gap: 2.4rem; }
+  .price-card:last-child:nth-child(odd) li { break-inside: avoid; }
+}
+@media (min-width: 700px) {
+  .gallery:not(.gallery--4) { grid-template-columns: repeat(5, 1fr); }
+}
+
+/* Formularz: pola w jednym rzędzie na tej samej wysokości, na tablecie w pionie pod tekstem */
+.form > div:not(.full) { display: flex; flex-direction: column; justify-content: flex-end; }
+.form input:not([type="checkbox"]), .form select { height: 3.4rem; }
+@media (max-width: 959px) {
+  .section--blue > .grid--2 { grid-template-columns: 1fr; }
+}
+/* Wąski formularz obok tekstu: marka auta i napęd na całą szerokość, żeby podpowiedź się mieściła */
+@media (min-width: 960px) {
+  .form > div:has(> #auto), .form > div:has(> #naped) { grid-column: 1 / -1; }
+}
+/* Najwęższe telefony */
+@media (max-width: 389px) {
+  .form input::placeholder { font-size: .88em; }
+  .hours { font-size: .95em; }
+}
+
+/* Stopka: kolumny nie węższe niż adres e-mail */
+@media (min-width: 740px) and (max-width: 1099px) {
+  .footer-grid { grid-template-columns: repeat(4, minmax(min-content, 1fr)); }
+  .footer-grid > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; gap: 2rem; }
+  .site-footer .footer-grid > div:first-child img, .footer-grid > div:first-child p { margin: 0; }
+  .footer-grid .social { margin: 0 0 0 auto; }
+}
+@media (min-width: 740px) and (max-width: 959px) {
+  .site-footer { font-size: .88rem; }
+  .footer-grid { column-gap: 1.5rem; grid-template-columns: max-content minmax(min-content, 1fr) 11.2rem minmax(min-content, max-content); }
+}
+@media (min-width: 1100px) {
+  .footer-grid { grid-template-columns: repeat(5, minmax(min-content, 1fr)); }
+}
+
+/* Zdjęcie z datą w rogu: dolny brzeg z datą chowa się pod krawędzią sekcji */
+.hero__bg--przytnij { height: 110%; }
