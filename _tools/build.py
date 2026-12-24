@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generuje strony HTML serwisu Serwis z Sercem (PL + EN, RU, UA).
+"""Generuje strony HTML serwisu Serwis z Sercem (PL + EN, DE, RU, UA).
 
 Wspólny nagłówek, stopka i dane firmy są tutaj w jednym miejscu.
 Teksty piszemy po polsku, tłumaczenia są w _tools/tlumaczenia/.
@@ -73,17 +73,19 @@ ICONS = {
 # własne foldery. Tłumaczenia są w _tools/tlumaczenia/<kod>.py jako słownik
 # {"tekst po polsku": "tłumaczenie"}. Jeśli tekst po polsku się zmieni,
 # trzeba zmienić go też w tłumaczeniach (build pokaże, czego brakuje).
-LANGS = ["pl", "en", "ru", "uk"]
+LANGS = ["pl", "en", "de", "ru", "uk"]
 LANG_INFO = {
     # kod: (folder, skrót na przycisku, nazwa języka, og:locale, hl dla mapy)
     "pl": ("", "PL", "Polski", "pl_PL", "pl"),
     "en": ("en/", "EN", "English", "en_GB", "en"),
+    "de": ("de/", "DE", "Deutsch", "de_DE", "de"),
     "ru": ("ru/", "RU", "Русский", "ru_RU", "ru"),
     "uk": ("ua/", "UA", "Українська", "uk_UA", "uk"),
 }
 SLUGS = {
     "pl": {"index": "", "uslugi": "uslugi/", "dla-firm": "dla-firm/", "o-nas": "o-nas/", "kontakt": "kontakt/"},
     "en": {"index": "", "uslugi": "services/", "dla-firm": "for-business/", "o-nas": "about/", "kontakt": "contact/"},
+    "de": {"index": "", "uslugi": "leistungen/", "dla-firm": "fuer-firmen/", "o-nas": "ueber-uns/", "kontakt": "kontakt/"},
     "ru": {"index": "", "uslugi": "uslugi/", "dla-firm": "dlya-biznesa/", "o-nas": "o-nas/", "kontakt": "kontakty/"},
     "uk": {"index": "", "uslugi": "posluhy/", "dla-firm": "dlya-biznesu/", "o-nas": "pro-nas/", "kontakt": "kontakty/"},
 }
@@ -717,9 +719,8 @@ SERVICE_PRICE = {
 
 
 def price_txt(value, od):
-    v = f"{value:,}"  # po angielsku 1,000, w pozostałych językach 1 000
-    if LANG != "en":
-        v = v.replace(",", "\u00a0")
+    # po angielsku 1,000, po niemiecku 1.000, w pozostałych językach 1 000
+    v = f"{value:,}".replace(",", {"en": ",", "de": "."}.get(LANG, "\u00a0"))
     return (_("od") + " " if od else "") + v + "\u00a0" + _("zł")
 
 

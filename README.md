@@ -12,7 +12,7 @@ Prosta strona statyczna (HTML + CSS + trochę JS) – działa na darmowym hostin
 | `dla-firm/` | Dla Firm |
 | `o-nas/` | O nas + galeria |
 | `kontakt/` | Kontakt + mapa |
-| `en/`, `ru/`, `ua/` | Wersje angielska, rosyjska i ukraińska (generowane automatycznie) |
+| `en/`, `de/`, `ru/`, `ua/` | Wersje angielska, niemiecka, rosyjska i ukraińska (generowane automatycznie) |
 | `css/style.css` | Wygląd (kolory marki na górze pliku) |
 | `js/main.js` | Menu na telefonie i formularz (wysyła przez WhatsApp / e-mail) |
 | `img/` | Logo i zdjęcia (WebP, zmniejszone, bez danych GPS) |
@@ -32,7 +32,7 @@ python3 _tools/build.py
 ## Języki
 
 Polski jest głównym językiem (adresy bez prefiksu). Angielski jest pod `/en/`,
-rosyjski pod `/ru/`, ukraiński pod `/ua/`. Przełącznik języka jest w nagłówku
+niemiecki pod `/de/`, rosyjski pod `/ru/`, ukraiński pod `/ua/`. Przełącznik języka jest w nagłówku
 i prowadzi do tej samej strony w innym języku.
 
 Gdy zmienisz tekst po polsku w `build.py`, dopisz to samo zdanie z tłumaczeniem
